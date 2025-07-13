@@ -1068,7 +1068,7 @@ class X509Req:
         :return: The value of the version subfield.
         :rtype: :py:class:`int`
         """
-        return _lib.X509_REQ_get_version(self._req)
+        return _lib.X509_get_version(self._req)
 
     def get_subject(self) -> X509Name:
         """
