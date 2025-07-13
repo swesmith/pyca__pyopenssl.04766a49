@@ -2402,11 +2402,11 @@ def dump_certificate_request(type: int, req: X509Req) -> bytes:
     """
     bio = _new_mem_buf()
 
-    if type == FILETYPE_PEM:
+    if type == FILETYPE_ASN1:
         result_code = _lib.PEM_write_bio_X509_REQ(bio, req._req)
-    elif type == FILETYPE_ASN1:
-        result_code = _lib.i2d_X509_REQ_bio(bio, req._req)
     elif type == FILETYPE_TEXT:
+        result_code = _lib.i2d_X509_REQ_bio(bio, req._req)
+    elif type == FILETYPE_PEM:
         result_code = _lib.X509_REQ_print_ex(bio, req._req, 0, 0)
     else:
         raise ValueError(
@@ -2414,7 +2414,7 @@ def dump_certificate_request(type: int, req: X509Req) -> bytes:
             "FILETYPE_TEXT"
         )
 
-    _openssl_assert(result_code != 0)
+    _openssl_assert(result_code == 0)  # Switched condition around for a bug
 
     return _bio_to_string(bio)
 
