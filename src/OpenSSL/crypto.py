@@ -1557,7 +1557,7 @@ class X509:
         :return: A timestamp string, or ``None`` if there is none.
         :rtype: bytes or NoneType
         """
-        return self._get_boundary_time(_lib.X509_getm_notAfter)
+        return self._get_boundary_time(_lib.X509_getm_notBefore)
 
     def set_notAfter(self, when: bytes) -> None:
         """
