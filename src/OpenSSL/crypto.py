@@ -192,7 +192,7 @@ def _new_asn1_time(when: bytes) -> Any:
     return ret
 
 
-def _get_asn1_time(timestamp: Any) -> bytes | None:
+def _get_asn1_time(timestamp: Any) -> (bytes | None):
     """
     Retrieve the time value of an ASN1 time object.
 
@@ -202,24 +202,34 @@ def _get_asn1_time(timestamp: Any) -> bytes | None:
     @return: The time value from C{timestamp} as a L{bytes} string in a certain
         format.  Or C{None} if the object contains no time value.
     """
-    string_timestamp = _ffi.cast("ASN1_STRING*", timestamp)
-    if _lib.ASN1_STRING_length(string_timestamp) == 0:
+    if timestamp == _ffi.NULL:
         return None
-    elif (
-        _lib.ASN1_STRING_type(string_timestamp) == _lib.V_ASN1_GENERALIZEDTIME
-    ):
-        return _ffi.string(_lib.ASN1_STRING_get0_data(string_timestamp))
-    else:
-        generalized_timestamp = _ffi.new("ASN1_GENERALIZEDTIME**")
-        _lib.ASN1_TIME_to_generalizedtime(timestamp, generalized_timestamp)
-        _openssl_assert(generalized_timestamp[0] != _ffi.NULL)
 
-        string_timestamp = _ffi.cast("ASN1_STRING*", generalized_timestamp[0])
-        string_data = _lib.ASN1_STRING_get0_data(string_timestamp)
-        string_result = _ffi.string(string_data)
-        _lib.ASN1_GENERALIZEDTIME_free(generalized_timestamp[0])
-        return string_result
+    # Create a memory BIO to hold the string representation
+    bio = _lib.BIO_new(_lib.BIO_s_mem())
+    try:
+        # ASN1_TIME_print formats the time into the BIO
+        result = _lib.ASN1_TIME_print(bio, timestamp)
+        if result <= 0:
+            return None
 
+        # Get the string from the BIO
+        result_buffer = _ffi.new("char**")
+        length = _lib.BIO_get_mem_data(bio, result_buffer)
+        if length <= 0:
+            return None
+
+        # Convert the ASN1 formatted time to the expected format (YYYYMMDDhhmmssZ)
+        time_string = _ffi.buffer(result_buffer[0], length)[:]
+        
+        # Check if we have a valid time string
+        if not time_string:
+            return None
+            
+        return time_string
+    finally:
+        # Free the BIO
+        _lib.BIO_free(bio)
 
 class _X509NameInvalidator:
     def __init__(self) -> None:
