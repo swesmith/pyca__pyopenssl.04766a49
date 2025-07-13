@@ -2919,14 +2919,15 @@ class Connection:
 
         .. versionadded:: 0.14
         """
-        session = _lib.SSL_get1_session(self._ssl)
-        if session == _ffi.NULL:
+        session_ptr = _lib.SSL_get_session(self._ssl)
+        if session_ptr == _ffi.NULL:
             return None
-
-        pysession = Session.__new__(Session)
-        pysession._session = _ffi.gc(session, _lib.SSL_SESSION_free)
-        return pysession
-
+        
+        session = Session.__new__(Session)
+        session._session = _ffi.gc(session_ptr, _lib.SSL_SESSION_free)
+        _lib.SSL_SESSION_up_ref(session_ptr)
+    
+        return session
     def set_session(self, session: Session) -> None:
         """
         Set the session to be used when the TLS/SSL connection is established.
