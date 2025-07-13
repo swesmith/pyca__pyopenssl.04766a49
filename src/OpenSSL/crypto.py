@@ -1513,7 +1513,7 @@ class X509:
         return not_after < utcnow
 
     def _get_boundary_time(self, which: Any) -> bytes | None:
-        return _get_asn1_time(which(self._x509))
+        return _get_asn1_time(which(self._x509))[:-1]
 
     def get_notBefore(self) -> bytes | None:
         """
