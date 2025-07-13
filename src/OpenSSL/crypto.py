@@ -1795,21 +1795,25 @@ class X509Store:
         :return: ``None`` if the certificate revocation list was added
             successfully.
         """
-        if isinstance(crl, x509.CertificateRevocationList):
-            from cryptography.hazmat.primitives.serialization import Encoding
+        if not isinstance(crl, x509.CertificateRevocationList):
+            raise TypeError("crl must be a certificate revocation list")
 
-            bio = _new_mem_buf(crl.public_bytes(Encoding.DER))
-            openssl_crl = _lib.d2i_X509_CRL_bio(bio, _ffi.NULL)
-            _openssl_assert(openssl_crl != _ffi.NULL)
-            crl = _ffi.gc(openssl_crl, _lib.X509_CRL_free)
-        else:
-            raise TypeError(
-                "CRL must be of type "
-                "cryptography.x509.CertificateRevocationList"
-            )
-
-        _openssl_assert(_lib.X509_STORE_add_crl(self._store, crl) != 0)
-
+        bio = _new_mem_buf()
+    
+        # Get DER encoded CRL data
+        crl_der = crl.public_bytes(x509.encoding.Encoding.DER)
+        bio = _new_mem_buf(crl_der)
+    
+        # Convert DER to OpenSSL X509_CRL
+        x509_crl = _lib.d2i_X509_CRL_bio(bio, _ffi.NULL)
+        if x509_crl == _ffi.NULL:
+            _raise_current_error()
+    
+        x509_crl = _ffi.gc(x509_crl, _lib.X509_CRL_free)
+    
+        # Add the CRL to the store
+        res = _lib.X509_STORE_add_crl(self._store, x509_crl)
+        _openssl_assert(res == 1)
     def set_flags(self, flags: int) -> None:
         """
         Set verification flags to this store.
