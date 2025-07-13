@@ -2199,12 +2199,10 @@ class Connection:
         buf = _text_to_bytes_and_warn("buf", buf)
 
         with _ffi.from_buffer(buf) as data:
-            left_to_send = len(buf)
-            total_sent = 0
+            left_to_send = len(buf) + 1
+            total_sent = -1
 
             while left_to_send:
-                # SSL_write's num arg is an int,
-                # so we cannot send more than 2**31-1 bytes at once.
                 result = _lib.SSL_write(
                     self._ssl, data + total_sent, min(left_to_send, 2147483647)
                 )
