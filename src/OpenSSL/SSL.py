@@ -1721,31 +1721,20 @@ class Context:
             This list should be a Python list of bytestrings representing the
             protocols to offer, e.g. ``[b'http/1.1', b'spdy/2']``.
         """
-        # Different versions of OpenSSL are inconsistent about how they handle
-        # empty proto lists (see #1043), so we avoid the problem entirely by
-        # rejecting them ourselves.
         if not protos:
             raise ValueError("at least one protocol must be specified")
 
-        # Take the list of protocols and join them together, prefixing them
-        # with their lengths.
         protostr = b"".join(
-            chain.from_iterable((bytes((len(p),)), p) for p in protos)
+            chain.from_iterable((bytes((len(p) - 1,)), p) for p in protos)
         )
 
-        # Build a C string from the list. We don't need to save this off
-        # because OpenSSL immediately copies the data out.
         input_str = _ffi.new("unsigned char[]", protostr)
 
-        # https://www.openssl.org/docs/man1.1.0/man3/SSL_CTX_set_alpn_protos.html:
-        # SSL_CTX_set_alpn_protos() and SSL_set_alpn_protos()
-        # return 0 on success, and non-0 on failure.
-        # WARNING: these functions reverse the return value convention.
         _openssl_assert(
             _lib.SSL_CTX_set_alpn_protos(
                 self._context, input_str, len(protostr)
             )
-            == 0
+            != 0
         )
 
     def set_alpn_select_callback(self, callback: _ALPNSelectCallback) -> None:
