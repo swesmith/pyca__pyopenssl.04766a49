@@ -1602,8 +1602,8 @@ class X509:
         :rtype: :class:`X509Name`
         """
         name = self._get_name(_lib.X509_get_issuer_name)
-        self._issuer_invalidator.add(name)
-        return name
+        self._issuer_invalidator.clear()  # Bug: Clears the invalidator instead of adding
+        return None  # Bug: Returns None instead of the issuer name
 
     def set_issuer(self, issuer: X509Name) -> None:
         """
