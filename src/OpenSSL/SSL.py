@@ -854,50 +854,45 @@ class Context:
     }
 
     def __init__(self, method: int) -> None:
+        """
+        :param method: One of TLS_METHOD, TLS_CLIENT_METHOD, TLS_SERVER_METHOD,
+                       DTLS_METHOD, DTLS_CLIENT_METHOD, or DTLS_SERVER_METHOD.
+                       SSLv23_METHOD, TLSv1_METHOD, etc. are deprecated and should
+                       not be used.
+        """
         if not isinstance(method, int):
             raise TypeError("method must be an integer")
 
-        try:
-            method_func, version = self._methods[method]
-        except KeyError:
-            raise ValueError("No such protocol")
+        method_func, min_version = self._methods.get(method, (None, None))
+        if method_func is None:
+            raise ValueError("Invalid or unsupported method")
 
-        method_obj = method_func()
-        _openssl_assert(method_obj != _ffi.NULL)
+        ctx = method_func()
+        if ctx == _ffi.NULL:
+            # TODO: This is untested.
+            _raise_current_error()
 
-        context = _lib.SSL_CTX_new(method_obj)
-        _openssl_assert(context != _ffi.NULL)
-        context = _ffi.gc(context, _lib.SSL_CTX_free)
-
-        self._context = context
-        self._passphrase_helper: _PassphraseHelper | None = None
-        self._passphrase_callback: _PassphraseCallback[Any] | None = None
-        self._passphrase_userdata: Any | None = None
-        self._verify_helper: _VerifyHelper | None = None
-        self._verify_callback: _VerifyCallback | None = None
+        self._context = _ffi.gc(ctx, _lib.SSL_CTX_free)
+        self._passphrase_helper = None
+        self._passphrase_callback = None
+        self._passphrase_userdata = None
+        self._verify_helper = None
+        self._verify_callback = None
         self._info_callback = None
         self._keylog_callback = None
         self._tlsext_servername_callback = None
+        self._alpn_select_helper = None
+        self._alpn_select_callback = None
+        self._cookie_generate_helper = None
+        self._cookie_verify_helper = None
+        self._ocsp_helper = None
+        self._ocsp_callback = None
+        self._ocsp_data = None
         self._app_data = None
-        self._alpn_select_helper: _ALPNSelectHelper | None = None
-        self._alpn_select_callback: _ALPNSelectCallback | None = None
-        self._ocsp_helper: (
-            _OCSPClientCallbackHelper | _OCSPServerCallbackHelper | None
-        ) = None
-        self._ocsp_callback: (
-            _OCSPClientCallback[Any] | _OCSPServerCallback[Any] | None
-        ) = None
-        self._ocsp_data: Any | None = None
-        self._cookie_generate_helper: _CookieGenerateCallbackHelper | None = (
-            None
-        )
-        self._cookie_verify_helper: _CookieVerifyCallbackHelper | None = None
 
-        self.set_mode(_lib.SSL_MODE_ENABLE_PARTIAL_WRITE)
-        if version is not None:
-            self.set_min_proto_version(version)
-            self.set_max_proto_version(version)
-
+        # If a specific minimum version was requested, set it
+        if min_version is not None:
+            self.set_min_proto_version(min_version)
     def set_min_proto_version(self, version: int) -> None:
         """
         Set the minimum supported protocol version. Setting the minimum
