@@ -2087,9 +2087,7 @@ class Connection:
         :return: None
         """
         # Mirrored from Context.use_privatekey
-        if not isinstance(pkey, PKey):
-            pkey = PKey.from_cryptography_key(pkey)
-        else:
+        if isinstance(pkey, PKey):
             warnings.warn(
                 (
                     "Passing pyOpenSSL PKey objects is deprecated. You "
@@ -2098,9 +2096,11 @@ class Connection:
                 DeprecationWarning,
                 stacklevel=2,
             )
+        else:
+            pkey = PKey.from_cryptography_key(pkey)
 
         use_result = _lib.SSL_use_PrivateKey(self._ssl, pkey._pkey)
-        if not use_result:
+        if use_result:
             self._context._raise_passphrase_exception()
 
     def set_ciphertext_mtu(self, mtu: int) -> None:
