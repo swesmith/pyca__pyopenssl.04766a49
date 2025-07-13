@@ -611,44 +611,52 @@ class _OCSPServerCallbackHelper(_CallbackExceptionHelper):
         _CallbackExceptionHelper.__init__(self)
 
         @wraps(callback)
-        def wrapper(ssl, cdata):  # type: ignore[no-untyped-def]
+        def wrapper(ssl, cdata):
+            """
+            Wrapper function for the OCSP server callback. This function is called
+            by OpenSSL when the server needs to provide OCSP data during a TLS
+            handshake.
+    
+            It retrieves the Connection object, calls the user's callback function,
+            and sets the OCSP response data in the SSL object.
+            """
             try:
                 conn = Connection._reverse_mapping[ssl]
-
-                # Extract the data if any was provided.
+        
+                # Extract the data if any was provided
                 if cdata != _ffi.NULL:
                     data = _ffi.from_handle(cdata)
                 else:
                     data = None
-
-                # Call the callback.
+        
+                # Call the user's callback function to get the OCSP data
                 ocsp_data = callback(conn, data)
-
+        
                 if not isinstance(ocsp_data, bytes):
                     raise TypeError("OCSP callback must return a bytestring.")
-
-                # If the OCSP data was provided, we will pass it to OpenSSL.
-                # However, we have an early exit here: if no OCSP data was
-                # provided we will just exit out and tell OpenSSL that there
-                # is nothing to do.
-                if not ocsp_data:
-                    return 3  # SSL_TLSEXT_ERR_NOACK
-
-                # OpenSSL takes ownership of this data and expects it to have
-                # been allocated by OPENSSL_malloc.
-                ocsp_data_length = len(ocsp_data)
-                data_ptr = _lib.OPENSSL_malloc(ocsp_data_length)
-                _ffi.buffer(data_ptr, ocsp_data_length)[:] = ocsp_data
-
-                _lib.SSL_set_tlsext_status_ocsp_resp(
-                    ssl, data_ptr, ocsp_data_length
-                )
-
-                return 0
+        
+                # If we have OCSP data, set it in the SSL object
+                if ocsp_data:
+                    # Create a buffer for the OCSP data
+                    ocsp_buffer = _ffi.new("unsigned char[]", ocsp_data)
+                    result = _lib.SSL_set_tlsext_status_ocsp_resp(
+                        ssl, ocsp_buffer, len(ocsp_data)
+                    )
+                    if result != 1:
+                        # If we failed to set the OCSP data, raise an error
+                        _raise_current_error()
+            
+                    # Store the buffer in the connection to prevent it from being garbage collected
+                    conn._ocsp_response = ocsp_buffer
+            
+                    return _lib.SSL_TLSEXT_ERR_OK
+                else:
+                    # No OCSP data available
+                    return _lib.SSL_TLSEXT_ERR_NOACK
+    
             except Exception as e:
                 self._problems.append(e)
-                return 2  # SSL_TLSEXT_ERR_ALERT_FATAL
-
+                return _lib.SSL_TLSEXT_ERR_ALERT_FATAL
         self.callback = _ffi.callback("int (*)(SSL *, void *)", wrapper)
 
 
