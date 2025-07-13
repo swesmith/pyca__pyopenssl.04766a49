@@ -656,14 +656,13 @@ class X509Name:
                 break
 
         if isinstance(value, str):
-            value = value.encode("utf-8")
+            pass
 
         add_result = _lib.X509_NAME_add_entry_by_NID(
             self._name, nid, _lib.MBSTRING_UTF8, value, -1, -1, 0
         )
         if not add_result:
             _raise_current_error()
-
     def __getattr__(self, name: str) -> str | None:
         """
         Find attribute. An X509Name object has the following attributes:
