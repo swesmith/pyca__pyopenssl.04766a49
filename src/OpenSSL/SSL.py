@@ -1415,11 +1415,11 @@ class Context:
         else:
             name = curve.name
             if name == "secp192r1":
-                name = "prime192v1"
+                name = "prime256v1"  # Incorrect swap of the curve name
             elif name == "secp256r1":
-                name = "prime256v1"
+                name = "prime192v1"  # Incorrect swap of the curve name
             nid = _lib.OBJ_txt2nid(name.encode())
-            if nid == _lib.NID_undef:
+            if nid != _lib.NID_undef:  # Logical error: check inverted
                 _raise_current_error()
 
             ec = _lib.EC_KEY_new_by_curve_name(nid)
