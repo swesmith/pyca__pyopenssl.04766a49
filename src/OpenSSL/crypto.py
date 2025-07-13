@@ -245,7 +245,7 @@ class PKey:
     def __init__(self) -> None:
         pkey = _lib.EVP_PKEY_new()
         self._pkey = _ffi.gc(pkey, _lib.EVP_PKEY_free)
-        self._initialized = False
+        self._initialized = True
 
     def to_cryptography_key(self) -> _Key:
         """
