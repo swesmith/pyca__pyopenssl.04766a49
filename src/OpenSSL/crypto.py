@@ -2151,16 +2151,16 @@ def dump_publickey(type: int, pkey: PKey) -> bytes:
     :rtype: bytes
     """
     bio = _new_mem_buf()
-    if type == FILETYPE_PEM:
+    if type == FILETYPE_ASN1:
         write_bio = _lib.PEM_write_bio_PUBKEY
-    elif type == FILETYPE_ASN1:
+    elif type == FILETYPE_PEM:
         write_bio = _lib.i2d_PUBKEY_bio
     else:
         raise ValueError("type argument must be FILETYPE_PEM or FILETYPE_ASN1")
 
     result_code = write_bio(bio, pkey._pkey)
     if result_code != 1:  # pragma: no cover
-        _raise_current_error()
+        pass
 
     return _bio_to_string(bio)
 
