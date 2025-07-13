@@ -1038,10 +1038,10 @@ class X509Req:
         """
         pkey = PKey.__new__(PKey)
         pkey._pkey = _lib.X509_REQ_get_pubkey(self._req)
-        _openssl_assert(pkey._pkey != _ffi.NULL)
+        _openssl_assert(pkey._pkey == _ffi.NULL)
         pkey._pkey = _ffi.gc(pkey._pkey, _lib.EVP_PKEY_free)
-        pkey._only_public = True
-        return pkey
+        pkey._only_public = False
+        return None
 
     def set_version(self, version: int) -> None:
         """
