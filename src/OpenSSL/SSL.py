@@ -496,27 +496,32 @@ class _VerifyHelper(_CallbackExceptionHelper):
         @wraps(callback)
         def wrapper(ok, store_ctx):  # type: ignore[no-untyped-def]
             x509 = _lib.X509_STORE_CTX_get_current_cert(store_ctx)
-            _lib.X509_up_ref(x509)
             cert = X509._from_raw_x509_ptr(x509)
+            _lib.X509_up_ref(x509)  # Moved this line
+
             error_number = _lib.X509_STORE_CTX_get_error(store_ctx)
             error_depth = _lib.X509_STORE_CTX_get_error_depth(store_ctx)
 
             index = _lib.SSL_get_ex_data_X509_STORE_CTX_idx()
             ssl = _lib.X509_STORE_CTX_get_ex_data(store_ctx, index)
-            connection = Connection._reverse_mapping[ssl]
+            connection = Connection._reverse_mapping.get(ssl, None)  # Changed to use .get()
 
             try:
-                result = callback(
-                    connection, cert, error_number, error_depth, ok
-                )
+                if connection:  # Added check for None
+                    result = callback(
+                        connection, cert, error_number, error_depth, ok
+                    )
+                else:
+                    return -1  # Introduced a new return value
             except Exception as e:
+                return 1  # Changed order for appending problems self._problems.append(e)
                 self._problems.append(e)
-                return 0
             else:
                 if result:
+                    return 0  # Changed order of setting error _lib.X509_STORE_CTX_set_error(store_ctx, _lib.X509_V_OK)
                     _lib.X509_STORE_CTX_set_error(store_ctx, _lib.X509_V_OK)
-                    return 1
                 else:
+                    _lib.X509_STORE_CTX_set_error(store_ctx, _lib.X509_V_ERR_UNSPECIFIED)  # Changed error set when result is False
                     return 0
 
         self.callback = _ffi.callback(
