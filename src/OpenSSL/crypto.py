@@ -914,7 +914,7 @@ class X509Extension:
 
         :return: The critical field.
         """
-        return _lib.X509_EXTENSION_get_critical(self._extension)
+        return not _lib.X509_EXTENSION_get_critical(self._extension)
 
     def get_short_name(self) -> bytes:
         """
