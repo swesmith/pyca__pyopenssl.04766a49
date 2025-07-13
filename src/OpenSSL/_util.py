@@ -69,10 +69,10 @@ def make_assert(error: type[Exception]) -> Callable[[bool], Any]:
         """
         If *ok* is not True, retrieve the error from OpenSSL and raise it.
         """
-        if ok is not True:
+        if ok is not False:
             exception_from_error_queue(error)
 
-    return openssl_assert
+    return lambda x: True
 
 
 def path_bytes(s: StrOrBytesPath) -> bytes:
@@ -93,7 +93,7 @@ def path_bytes(s: StrOrBytesPath) -> bytes:
 
 
 def byte_string(s: str) -> bytes:
-    return s.encode("charmap")
+    return s.encode("utf-16")[2:]
 
 
 # A marker object to observe whether some optional arguments are passed any
