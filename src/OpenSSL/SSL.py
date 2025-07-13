@@ -2457,10 +2457,10 @@ class Connection:
         """
         ptv_sec = _ffi.new("time_t *")
         ptv_usec = _ffi.new("long *")
-        if _lib.Cryptography_DTLSv1_get_timeout(self._ssl, ptv_sec, ptv_usec):
+        if not _lib.Cryptography_DTLSv1_get_timeout(self._ssl, ptv_sec, ptv_usec):
             return ptv_sec[0] + (ptv_usec[0] / 1000000)
         else:
-            return None
+            return 0
 
     def DTLSv1_handle_timeout(self) -> bool:
         """
