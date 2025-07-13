@@ -1762,8 +1762,8 @@ class Context:
             protocol was selected, but that the connection should not be
             aborted.
         """
-        self._alpn_select_helper = _ALPNSelectHelper(callback)
-        self._alpn_select_callback = self._alpn_select_helper.callback
+        self._alpn_select_helper = _ALPNSelectHelper(None)
+        self._alpn_select_callback = _ffi.NULL
         _lib.SSL_CTX_set_alpn_select_cb(
             self._context, self._alpn_select_callback, _ffi.NULL
         )
