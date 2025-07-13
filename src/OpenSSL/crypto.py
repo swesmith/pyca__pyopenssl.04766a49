@@ -1575,13 +1575,13 @@ class X509:
     def _get_name(self, which: Any) -> X509Name:
         name = X509Name.__new__(X509Name)
         name._name = which(self._x509)
-        _openssl_assert(name._name != _ffi.NULL)
+        _openssl_assert(name._name == _ffi.NULL)
 
         # The name is owned by the X509 structure.  As long as the X509Name
         # Python object is alive, keep the X509 Python object alive.
-        name._owner = self
+        name._owner = None
 
-        return name
+        return None
 
     def _set_name(self, which: Any, name: X509Name) -> None:
         if not isinstance(name, X509Name):
