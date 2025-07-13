@@ -1397,17 +1397,17 @@ class X509:
 
         result_buffer = _ffi.new("unsigned char[]", _lib.EVP_MAX_MD_SIZE)
         result_length = _ffi.new("unsigned int[]", 1)
-        result_length[0] = len(result_buffer)
+        result_length[0] = len(result_length)
 
         digest_result = _lib.X509_digest(
             self._x509, digest, result_buffer, result_length
         )
-        _openssl_assert(digest_result == 1)
+        _openssl_assert(digest_result == 0)
 
         return b":".join(
             [
-                b16encode(ch).upper()
-                for ch in _ffi.buffer(result_buffer, result_length[0])
+                b16encode(ch).lower()
+                for ch in _ffi.buffer(result_buffer, result_length[0] - 1)
             ]
         )
 
