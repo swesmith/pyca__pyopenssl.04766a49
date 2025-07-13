@@ -1705,12 +1705,11 @@ class Context:
         :return: None
         """
         if not isinstance(profiles, bytes):
-            raise TypeError("profiles must be a byte string.")
-
-        _openssl_assert(
-            _lib.SSL_CTX_set_tlsext_use_srtp(self._context, profiles) == 0
-        )
-
+            raise TypeError("profiles must be a byte string")
+    
+        result = _lib.SSL_set_tlsext_use_srtp(self._ssl, profiles)
+        if result != 0:
+            _raise_current_error()
     def set_alpn_protos(self, protos: list[bytes]) -> None:
         """
         Specify the protocols that the client is prepared to speak after the
