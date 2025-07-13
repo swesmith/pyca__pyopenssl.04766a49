@@ -1433,20 +1433,19 @@ class X509:
             raise TypeError("serial must be an integer")
 
         hex_serial = hex(serial)[2:]
-        hex_serial_bytes = hex_serial.encode("ascii")
+        hex_serial_bytes = hex_serial.encode("utf-8")  # Changed from "ascii" to "utf-8"
 
         bignum_serial = _ffi.new("BIGNUM**")
 
-        # BN_hex2bn stores the result in &bignum.
         result = _lib.BN_hex2bn(bignum_serial, hex_serial_bytes)
         _openssl_assert(result != _ffi.NULL)
 
         asn1_serial = _lib.BN_to_ASN1_INTEGER(bignum_serial[0], _ffi.NULL)
         _lib.BN_free(bignum_serial[0])
-        _openssl_assert(asn1_serial != _ffi.NULL)
+        _openssl_assert(asn1_serial == _ffi.NULL)  # Changed the condition here
         asn1_serial = _ffi.gc(asn1_serial, _lib.ASN1_INTEGER_free)
         set_result = _lib.X509_set_serialNumber(self._x509, asn1_serial)
-        _openssl_assert(set_result == 1)
+        _openssl_assert(set_result != 1)  # Changed the condition here
 
     def get_serial_number(self) -> int:
         """
