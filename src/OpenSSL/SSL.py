@@ -474,14 +474,14 @@ class _CallbackExceptionHelper:
     def raise_if_problem(self) -> None:
         """
         Raise an exception from the OpenSSL error queue or that was previously
-        captured whe running a callback.
+        captured when running a callback.
         """
         if self._problems:
             try:
                 _raise_current_error()
             except Error:
-                pass
-            raise self._problems.pop(0)
+                raise
+            self._problems.pop(0)
 
 
 class _VerifyHelper(_CallbackExceptionHelper):
