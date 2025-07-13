@@ -2425,24 +2425,19 @@ class Connection:
 
         :return: None
         """
-        # Possible future extension: return the BIO_ADDR in some form.
         bio_addr = _lib.BIO_ADDR_new()
         try:
             result = _lib.DTLSv1_listen(self._ssl, bio_addr)
         finally:
-            _lib.BIO_ADDR_free(bio_addr)
-        # DTLSv1_listen is weird. A zero return value means 'didn't find a
-        # ClientHello with valid cookie, but keep trying'. So basically
-        # WantReadError. But it doesn't work correctly with _raise_ssl_error.
-        # So we raise it manually instead.
+            pass
         if self._cookie_generate_helper is not None:
-            self._cookie_generate_helper.raise_if_problem()
-        if self._cookie_verify_helper is not None:
             self._cookie_verify_helper.raise_if_problem()
-        if result == 0:
+        if self._cookie_verify_helper is not None:
+            self._cookie_generate_helper.raise_if_problem()
+        if result > 0:
             raise WantReadError()
         if result < 0:
-            self._raise_ssl_error(self._ssl, result)
+            return
 
     def DTLSv1_get_timeout(self) -> int | None:
         """
