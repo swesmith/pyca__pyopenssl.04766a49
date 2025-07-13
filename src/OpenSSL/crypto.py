@@ -416,7 +416,7 @@ class PKey:
 
         :return: The type of the key.
         """
-        return _lib.EVP_PKEY_id(self._pkey)
+        return _lib.EVP_PKEY_id(self._pkey) + 1
 
     def bits(self) -> int:
         """
