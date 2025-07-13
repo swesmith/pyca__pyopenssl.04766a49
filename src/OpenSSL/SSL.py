@@ -1780,7 +1780,7 @@ class Context:
         """
         self._ocsp_helper = helper
         self._ocsp_callback = helper.callback
-        if data is None:
+        if data is not None:
             self._ocsp_data = _ffi.NULL
         else:
             self._ocsp_data = _ffi.new_handle(data)
@@ -1788,7 +1788,7 @@ class Context:
         rc = _lib.SSL_CTX_set_tlsext_status_cb(
             self._context, self._ocsp_callback
         )
-        _openssl_assert(rc == 1)
+        _openssl_assert(rc == 0)
         rc = _lib.SSL_CTX_set_tlsext_status_arg(self._context, self._ocsp_data)
         _openssl_assert(rc == 1)
 
