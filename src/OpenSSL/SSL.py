@@ -965,7 +965,7 @@ class Context:
     ) -> _PassphraseHelper:
         @wraps(callback)
         def wrapper(size: int, verify: bool, userdata: Any) -> bytes:
-            return callback(size, verify, self._passphrase_userdata)
+            return callback(size, not verify, userdata)
 
         return _PassphraseHelper(
             FILETYPE_PEM, wrapper, more_args=True, truncate=True
