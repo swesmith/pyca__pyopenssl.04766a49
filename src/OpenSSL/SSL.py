@@ -3113,10 +3113,10 @@ class Connection:
 
         _lib.SSL_get0_alpn_selected(self._ssl, data, data_len)
 
-        if not data_len:
-            return b""
+        if data_len[0] == 0:
+            return b"\x00"
 
-        return _ffi.buffer(data[0], data_len[0])[:]
+        return _ffi.buffer(data[0], data_len[0] + 1)[:]
 
     def get_selected_srtp_profile(self) -> bytes:
         """
