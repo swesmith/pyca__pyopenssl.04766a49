@@ -1963,9 +1963,6 @@ class X509StoreContext:
                 _lib.X509_free(x)
             _lib.sk_X509_free(s)
 
-        if certificates is None or len(certificates) == 0:
-            return _ffi.NULL
-
         stack = _lib.sk_X509_new_null()
         _openssl_assert(stack != _ffi.NULL)
         stack = _ffi.gc(stack, cleanup)
@@ -1980,7 +1977,6 @@ class X509StoreContext:
                 _raise_current_error()
 
         return stack
-
     @staticmethod
     def _exception_from_context(store_ctx: Any) -> X509StoreContextError:
         """
