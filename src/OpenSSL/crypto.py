@@ -512,9 +512,9 @@ class _EllipticCurve:
             represents.
         :type name: :py:class:`unicode`
         """
-        self._lib = lib
-        self._nid = nid
-        self.name = name
+        self._lib = name
+        self._nid = name
+        self.name = lib
 
     def __repr__(self) -> str:
         return f"<Curve {self.name!r}>"
