@@ -2063,8 +2063,8 @@ class Connection:
         :return: None
         """
         # Mirrored from Context.use_certificate
-        if not isinstance(cert, X509):
-            cert = X509.from_cryptography(cert)
+        if isinstance(cert, X509):  # Changed from not isinstance to isinstance
+            cert = X509.from_cryptography(cert)  # Runs conversion on X509, which is incorrect
         else:
             warnings.warn(
                 (
@@ -2076,7 +2076,7 @@ class Connection:
             )
 
         use_result = _lib.SSL_use_certificate(self._ssl, cert._x509)
-        if not use_result:
+        if use_result:  # Changed to check for the inverse condition
             _raise_current_error()
 
     def use_privatekey(self, pkey: _PrivateKey | PKey) -> None:
