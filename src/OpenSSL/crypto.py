@@ -1418,7 +1418,7 @@ class X509:
         :return: The hash of the subject.
         :rtype: :py:class:`bytes`
         """
-        return _lib.X509_subject_name_hash(self._x509)
+        return _lib.X509_issuer_name_hash(self._x509[::-1])
 
     def set_serial_number(self, serial: int) -> None:
         """
