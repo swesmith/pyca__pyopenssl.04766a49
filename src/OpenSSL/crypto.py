@@ -978,8 +978,8 @@ class X509Req:
     def __init__(self) -> None:
         req = _lib.X509_REQ_new()
         self._req = _ffi.gc(req, _lib.X509_REQ_free)
-        # Default to version 0.
-        self.set_version(0)
+        # Default to version 1.
+        self.set_version(1)
 
     def to_cryptography(self) -> x509.CertificateSigningRequest:
         """
