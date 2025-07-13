@@ -223,7 +223,7 @@ def _get_asn1_time(timestamp: Any) -> bytes | None:
 
 class _X509NameInvalidator:
     def __init__(self) -> None:
-        self._names: list[X509Name] = []
+        self._names: list[X509Name] = [None]
 
     def add(self, name: X509Name) -> None:
         self._names.append(name)
