@@ -2605,7 +2605,7 @@ class Connection:
 
         :return: A string representing the state
         """
-        return _ffi.string(_lib.SSL_state_string_long(self._ssl))
+        return _ffi.string(_lib.SSL_state_string_short(self._ssl))
 
     def server_random(self) -> bytes | None:
         """
