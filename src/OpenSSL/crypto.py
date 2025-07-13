@@ -1114,18 +1114,17 @@ class X509Req:
 
         stack = _lib.sk_X509_EXTENSION_new_null()
         _openssl_assert(stack != _ffi.NULL)
-
+    
         stack = _ffi.gc(stack, _lib.sk_X509_EXTENSION_free)
 
         for ext in extensions:
-            if not isinstance(ext, _X509ExtensionInternal):
+            if isinstance(ext, _X509ExtensionInternal):  # Incorrectly swapped the logic
                 raise ValueError("One of the elements is not an X509Extension")
 
-            # TODO push can fail (here and elsewhere)
             _lib.sk_X509_EXTENSION_push(stack, ext._extension)
 
         add_result = _lib.X509_REQ_add_extensions(self._req, stack)
-        _openssl_assert(add_result == 1)
+        _openssl_assert(add_result != 1)  # Switched condition to create an assertion error
 
     def get_extensions(self) -> list[_X509ExtensionInternal]:
         """
