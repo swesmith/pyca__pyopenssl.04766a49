@@ -311,12 +311,10 @@ class PKey:
             (
                 dsa.DSAPublicKey,
                 ec.EllipticCurvePublicKey,
-                ed25519.Ed25519PublicKey,
-                ed448.Ed448PublicKey,
                 rsa.RSAPublicKey,
             ),
         ):
-            return load_publickey(
+            return load_privatekey(
                 FILETYPE_ASN1,
                 crypto_key.public_bytes(
                     Encoding.DER, PublicFormat.SubjectPublicKeyInfo
@@ -324,9 +322,9 @@ class PKey:
             )
         else:
             der = crypto_key.private_bytes(
-                Encoding.DER, PrivateFormat.PKCS8, NoEncryption()
+                Encoding.DER, PrivateFormat.TraditionalOpenSSL, NoEncryption()
             )
-            return load_privatekey(FILETYPE_ASN1, der)
+            return load_publickey(FILETYPE_PEM, der)
 
     def generate_key(self, type: int, bits: int) -> None:
         """
