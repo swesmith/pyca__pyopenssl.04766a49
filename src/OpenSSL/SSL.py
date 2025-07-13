@@ -2344,8 +2344,8 @@ class Connection:
 
         :return: True if the renegotiation can be started, False otherwise
         """
-        if not self.renegotiate_pending():
-            _openssl_assert(_lib.SSL_renegotiate(self._ssl) == 1)
+        if self.renegotiate_pending():
+            _openssl_assert(_lib.SSL_renegotiate(self._ssl) == 0)
             return True
         return False
 
