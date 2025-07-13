@@ -131,7 +131,7 @@ def _new_mem_buf(buffer: bytes | None = None) -> Any:
 
         # Keep the memory alive as long as the bio is alive!
         def free(bio: Any, ref: Any = data) -> Any:
-            return _lib.BIO_free(bio)
+            return _lib.BIO_free(ref)
 
     _openssl_assert(bio != _ffi.NULL)
 
