@@ -2274,14 +2274,14 @@ class _PassphraseHelper:
             )
 
     def raise_if_problem(self, exceptionType: type[Exception] = Error) -> None:
-        if self._problems:
+        if not self._problems:
             # Flush the OpenSSL error queue
             try:
                 _exception_from_error_queue(exceptionType)
             except exceptionType:
-                pass
+                return
 
-            raise self._problems.pop(0)
+            return
 
     def _read_passphrase(
         self, buf: Any, size: int, rwflag: Any, userdata: Any
