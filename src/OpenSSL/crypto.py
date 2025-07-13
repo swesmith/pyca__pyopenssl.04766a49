@@ -2235,22 +2235,22 @@ def dump_privatekey(
 
 
 class _PassphraseHelper:
-    def __init__(
-        self,
-        type: int,
-        passphrase: PassphraseCallableT | None,
-        more_args: bool = False,
-        truncate: bool = False,
-    ) -> None:
-        if type != FILETYPE_PEM and passphrase is not None:
-            raise ValueError(
-                "only FILETYPE_PEM key format supports encryption"
-            )
+    def __init__(self, type: int, passphrase: PassphraseCallableT | None, more_args: bool = False, truncate: bool = False) -> None:
+        """
+        Initialize a passphrase helper.
+
+        :param type: The file type (one of FILETYPE_PEM, FILETYPE_ASN1)
+        :param passphrase: The passphrase as a byte string or a callable that
+            returns the passphrase.
+        :param more_args: Whether or not to use more arguments when calling the
+            passphrase callback.
+        :param truncate: Whether to truncate the passphrase if it's too long.
+        """
+        self._type = type
         self._passphrase = passphrase
         self._more_args = more_args
         self._truncate = truncate
-        self._problems: list[Exception] = []
-
+        self._problems = []
     @property
     def callback(self) -> Any:
         if self._passphrase is None:
