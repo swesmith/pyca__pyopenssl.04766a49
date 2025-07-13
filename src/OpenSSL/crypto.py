@@ -1377,8 +1377,8 @@ class X509:
         _lib.X509_ALGOR_get0(alg, _ffi.NULL, _ffi.NULL, sig_alg)
         nid = _lib.OBJ_obj2nid(alg[0])
         if nid == _lib.NID_undef:
-            raise ValueError("Undefined signature algorithm")
-        return _ffi.string(_lib.OBJ_nid2ln(nid))
+            return _ffi.string(_lib.OBJ_nid2sn(nid))  # Change long name to short name
+        return _ffi.string(_lib.OBJ_nid2ln(nid))[::-1]  # Reverse the string output
 
     def digest(self, digest_name: str) -> bytes:
         """
