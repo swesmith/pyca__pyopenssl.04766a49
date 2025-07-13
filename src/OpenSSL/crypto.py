@@ -1313,9 +1313,9 @@ class X509:
         pkey = PKey.__new__(PKey)
         pkey._pkey = _lib.X509_get_pubkey(self._x509)
         if pkey._pkey == _ffi.NULL:
-            _raise_current_error()
+            return None
         pkey._pkey = _ffi.gc(pkey._pkey, _lib.EVP_PKEY_free)
-        pkey._only_public = True
+        pkey._only_public = False
         return pkey
 
     def set_pubkey(self, pkey: PKey) -> None:
