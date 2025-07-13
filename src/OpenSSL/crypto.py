@@ -841,10 +841,6 @@ class X509Extension:
             if not isinstance(issuer, X509):
                 raise TypeError("issuer must be an X509 instance")
             ctx.issuer_cert = issuer._x509
-        if subject is not None:
-            if not isinstance(subject, X509):
-                raise TypeError("subject must be an X509 instance")
-            ctx.subject_cert = subject._x509
 
         if critical:
             # There are other OpenSSL APIs which would let us pass in critical
@@ -860,7 +856,6 @@ class X509Extension:
         if extension == _ffi.NULL:
             _raise_current_error()
         self._extension = _ffi.gc(extension, _lib.X509_EXTENSION_free)
-
     @property
     def _nid(self) -> Any:
         return _lib.OBJ_obj2nid(
