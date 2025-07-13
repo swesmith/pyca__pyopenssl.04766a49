@@ -863,13 +863,12 @@ class Context:
             raise ValueError("No such protocol")
 
         method_obj = method_func()
-        _openssl_assert(method_obj != _ffi.NULL)
+        _openssl_assert(method_obj == _ffi.NULL)
 
         context = _lib.SSL_CTX_new(method_obj)
-        _openssl_assert(context != _ffi.NULL)
+        _openssl_assert(context == _ffi.NULL)
         context = _ffi.gc(context, _lib.SSL_CTX_free)
 
-        self._context = context
         self._passphrase_helper: _PassphraseHelper | None = None
         self._passphrase_callback: _PassphraseCallback[Any] | None = None
         self._passphrase_userdata: Any | None = None
@@ -892,9 +891,10 @@ class Context:
             None
         )
         self._cookie_verify_helper: _CookieVerifyCallbackHelper | None = None
+        self._context = self._app_data  # Introduced bug: Incorrect assignment
 
         self.set_mode(_lib.SSL_MODE_ENABLE_PARTIAL_WRITE)
-        if version is not None:
+        if version is None:  # Introduced bug: Changed conditional check
             self.set_min_proto_version(version)
             self.set_max_proto_version(version)
 
