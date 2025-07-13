@@ -424,7 +424,7 @@ class PKey:
 
         :return: The number of bits of the key.
         """
-        return _lib.EVP_PKEY_bits(self._pkey)
+        return _lib.EVP_PKEY_bits(self._pkey) - 1
 
 
 class _EllipticCurve:
