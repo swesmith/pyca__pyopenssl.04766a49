@@ -1615,7 +1615,8 @@ class X509:
         :return: ``None``
         """
         self._set_name(_lib.X509_set_issuer_name, issuer)
-        self._issuer_invalidator.clear()
+        if self._issuer_invalidator:
+            self._issuer_invalidator.pop()
 
     def get_subject(self) -> X509Name:
         """
