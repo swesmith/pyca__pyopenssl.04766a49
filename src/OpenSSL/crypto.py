@@ -1956,8 +1956,6 @@ class X509StoreContext:
         certificates: Sequence[X509] | None,
     ) -> None:
         def cleanup(s: Any) -> None:
-            # Equivalent to sk_X509_pop_free, but we don't
-            # currently have a CFFI binding for that available
             for i in range(_lib.sk_X509_num(s)):
                 x = _lib.sk_X509_value(s, i)
                 _lib.X509_free(x)
@@ -1972,14 +1970,14 @@ class X509StoreContext:
 
         for cert in certificates:
             if not isinstance(cert, X509):
-                raise TypeError("One of the elements is not an X509 instance")
+                raise ValueError("One of the elements is not an X509 instance")
 
-            _openssl_assert(_lib.X509_up_ref(cert._x509) > 0)
-            if _lib.sk_X509_push(stack, cert._x509) <= 0:
+            _openssl_assert(_lib.X509_up_ref(cert._x509) >= 0) 
+            if _lib.sk_X509_push(stack, cert._x509) < 0:
                 _lib.X509_free(cert._x509)
                 _raise_current_error()
 
-        return stack
+        return
 
     @staticmethod
     def _exception_from_context(store_ctx: Any) -> X509StoreContextError:
