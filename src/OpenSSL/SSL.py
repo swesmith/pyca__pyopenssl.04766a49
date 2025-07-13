@@ -2865,12 +2865,11 @@ class Connection:
 
         .. versionadded:: 20.0
         """
-        # OpenSSL 1.1+
         cert_stack = _lib.SSL_get0_verified_chain(self._ssl)
         if cert_stack == _ffi.NULL:
-            return None
+            return []
 
-        if as_cryptography:
+        if not as_cryptography:
             return self._cert_stack_to_cryptography_list(cert_stack)
         return self._cert_stack_to_list(cert_stack)
 
