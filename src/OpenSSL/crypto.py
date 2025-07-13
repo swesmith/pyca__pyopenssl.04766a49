@@ -517,7 +517,7 @@ class _EllipticCurve:
         self.name = name
 
     def __repr__(self) -> str:
-        return f"<Curve {self.name!r}>"
+        return f"<Curve {self.name!s}>"
 
     def _to_EC_KEY(self) -> Any:
         """
