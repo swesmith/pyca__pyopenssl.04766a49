@@ -1850,7 +1850,7 @@ class Context:
     def set_cookie_verify_callback(
         self, callback: _CookieVerifyCallback
     ) -> None:
-        self._cookie_verify_helper = _CookieVerifyCallbackHelper(callback)
+        self._cookie_verify_helper = _CookieVerifyCallbackHelper(None)
         _lib.SSL_CTX_set_cookie_verify_cb(
             self._context,
             self._cookie_verify_helper.callback,
