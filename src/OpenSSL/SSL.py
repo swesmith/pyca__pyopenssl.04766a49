@@ -1400,33 +1400,41 @@ class Context:
 
         :return: None
         """
-
         if isinstance(curve, _EllipticCurve):
             warnings.warn(
                 (
-                    "Passing pyOpenSSL elliptic curves to set_tmp_ecdh is "
-                    "deprecated. You should use cryptography's elliptic curve "
-                    "types instead."
+                    "Passing OpenSSL.crypto._EllipticCurve objects is deprecated. "
+                    "You should use a cryptography.hazmat.primitives.asymmetric.ec."
+                    "EllipticCurve object instead."
                 ),
                 DeprecationWarning,
                 stacklevel=2,
             )
-            _lib.SSL_CTX_set_tmp_ecdh(self._context, curve._to_EC_KEY())
+            nid = curve.nid
         else:
-            name = curve.name
-            if name == "secp192r1":
-                name = "prime192v1"
-            elif name == "secp256r1":
-                name = "prime256v1"
-            nid = _lib.OBJ_txt2nid(name.encode())
-            if nid == _lib.NID_undef:
-                _raise_current_error()
+            # Get the NID for the curve from cryptography
+            if curve.name == "secp192r1":
+                nid = _lib.NID_X9_62_prime192v1
+            elif curve.name == "secp256r1":
+                nid = _lib.NID_X9_62_prime256v1
+            elif curve.name == "secp384r1":
+                nid = _lib.NID_secp384r1
+            elif curve.name == "secp521r1":
+                nid = _lib.NID_secp521r1
+            else:
+                raise ValueError(f"Unsupported curve: {curve.name}")
 
-            ec = _lib.EC_KEY_new_by_curve_name(nid)
-            _openssl_assert(ec != _ffi.NULL)
-            ec = _ffi.gc(ec, _lib.EC_KEY_free)
-            _lib.SSL_CTX_set_tmp_ecdh(self._context, ec)
-
+        # Get the curve by NID
+        curve_obj = _lib.EC_curve_nist2nid(curve.name.encode("ascii"))
+        if curve_obj == 0:
+            curve_obj = nid
+    
+        ecdh = _lib.EC_KEY_new_by_curve_name(curve_obj)
+        _openssl_assert(ecdh != _ffi.NULL)
+        ecdh = _ffi.gc(ecdh, _lib.EC_KEY_free)
+    
+        res = _lib.SSL_CTX_set_tmp_ecdh(self._context, ecdh)
+        _openssl_assert(res == 1)
     def set_cipher_list(self, cipher_list: bytes) -> None:
         """
         Set the list of ciphers to be used in this context.
