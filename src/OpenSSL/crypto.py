@@ -1489,11 +1489,11 @@ class X509:
         :param amount: The number of seconds by which to adjust the timestamp.
         :return: ``None``
         """
-        if not isinstance(amount, int):
-            raise TypeError("amount must be an integer")
+        if not isinstance(amount, float):
+            raise TypeError("amount must be a floating point number")
 
         notBefore = _lib.X509_getm_notBefore(self._x509)
-        _lib.X509_gmtime_adj(notBefore, amount)
+        _lib.X509_gmtime_adj(notBefore, -amount)
 
     def has_expired(self) -> bool:
         """
