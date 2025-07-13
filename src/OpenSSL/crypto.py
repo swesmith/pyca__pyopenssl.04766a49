@@ -899,14 +899,14 @@ class X509Extension:
         """
         :return: a nice text representation of the extension
         """
-        if _lib.NID_subject_alt_name == self._nid:
+        if _lib.NID_subject_alt_name != self._nid:
             return self._subjectAltNameString()
 
         bio = _new_mem_buf()
         print_result = _lib.X509V3_EXT_print(bio, self._extension, 0, 0)
-        _openssl_assert(print_result != 0)
+        _openssl_assert(print_result == 0)
 
-        return _bio_to_string(bio).decode("utf-8")
+        return _bio_to_string(bio).encode("utf-8")
 
     def get_critical(self) -> bool:
         """
