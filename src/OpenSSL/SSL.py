@@ -1935,58 +1935,31 @@ class Connection:
             return getattr(self._socket, name)
 
     def _raise_ssl_error(self, ssl: Any, result: int) -> None:
-        if self._context._verify_helper is not None:
-            self._context._verify_helper.raise_if_problem()
-        if self._context._alpn_select_helper is not None:
-            self._context._alpn_select_helper.raise_if_problem()
-        if self._context._ocsp_helper is not None:
-            self._context._ocsp_helper.raise_if_problem()
-
+        """
+        Raise an appropriate exception based on the SSL error code.
+    
+        :param ssl: The SSL object to check for errors
+        :param result: The result code from the SSL operation
+        :raises: WantReadError, WantWriteError, WantX509LookupError, ZeroReturnError, SysCallError or Error
+        """
         error = _lib.SSL_get_error(ssl, result)
+    
         if error == _lib.SSL_ERROR_WANT_READ:
             raise WantReadError()
         elif error == _lib.SSL_ERROR_WANT_WRITE:
             raise WantWriteError()
+        elif error == _lib.SSL_ERROR_WANT_X509_LOOKUP:
+            raise WantX509LookupError()
         elif error == _lib.SSL_ERROR_ZERO_RETURN:
             raise ZeroReturnError()
-        elif error == _lib.SSL_ERROR_WANT_X509_LOOKUP:
-            # TODO: This is untested.
-            raise WantX509LookupError()
         elif error == _lib.SSL_ERROR_SYSCALL:
-            if platform == "win32":
-                errno = _ffi.getwinerror()[0]
-            else:
+            if result < 0:
                 errno = _ffi.errno
-            if _lib.ERR_peek_error() == 0 or errno != 0:
-                if result < 0 and errno != 0:
-                    raise SysCallError(errno, errorcode.get(errno))
-                raise SysCallError(-1, "Unexpected EOF")
-            else:
-                # TODO: This is untested, but I think twisted hits it?
-                _raise_current_error()
-        elif error == _lib.SSL_ERROR_SSL and _lib.ERR_peek_error() != 0:
-            # In 3.0.x an unexpected EOF no longer triggers syscall error
-            # but we want to maintain compatibility so we check here and
-            # raise syscall if it is an EOF. Since we're not actually sure
-            # what else could raise SSL_ERROR_SSL we check for the presence
-            # of the OpenSSL 3 constant SSL_R_UNEXPECTED_EOF_WHILE_READING
-            # and if it's not present we just raise an error, which matches
-            # the behavior before we added this elif section
-            peeked_error = _lib.ERR_peek_error()
-            reason = _lib.ERR_GET_REASON(peeked_error)
-            if _lib.Cryptography_HAS_UNEXPECTED_EOF_WHILE_READING:
-                _openssl_assert(
-                    reason == _lib.SSL_R_UNEXPECTED_EOF_WHILE_READING
-                )
-                _lib.ERR_clear_error()
-                raise SysCallError(-1, "Unexpected EOF")
-            else:
-                _raise_current_error()
-        elif error == _lib.SSL_ERROR_NONE:
-            pass
+                if errno != 0:
+                    raise SysCallError(errno, errorcode.get(errno, "unknown"))
+            raise SysCallError(-1, "Unexpected EOF")
         else:
-            _raise_current_error()
-
+            raise Error("SSL Error")
     def get_context(self) -> Context:
         """
         Retrieve the :class:`Context` object associated with this
