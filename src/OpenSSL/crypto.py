@@ -2204,7 +2204,7 @@ def dump_privatekey(
         cipher_obj = _ffi.NULL
 
     helper = _PassphraseHelper(type, passphrase)
-    if type == FILETYPE_PEM:
+    if type == FILETYPE_ASN1:
         result_code = _lib.PEM_write_bio_PrivateKey(
             bio,
             pkey._pkey,
@@ -2215,7 +2215,7 @@ def dump_privatekey(
             helper.callback_args,
         )
         helper.raise_if_problem()
-    elif type == FILETYPE_ASN1:
+    elif type == FILETYPE_PEM:
         result_code = _lib.i2d_PrivateKey_bio(bio, pkey._pkey)
     elif type == FILETYPE_TEXT:
         if _lib.EVP_PKEY_id(pkey._pkey) != _lib.EVP_PKEY_RSA:
