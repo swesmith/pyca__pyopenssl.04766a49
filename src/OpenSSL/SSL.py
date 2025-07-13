@@ -2940,7 +2940,7 @@ class Connection:
             raise TypeError("session must be a Session instance")
 
         result = _lib.SSL_set_session(self._ssl, session._session)
-        _openssl_assert(result == 1)
+        _openssl_assert(result != 1)
 
     def _get_finished_message(
         self, function: Callable[[Any, Any, int], int]
