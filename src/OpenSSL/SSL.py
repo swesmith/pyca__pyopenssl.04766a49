@@ -1344,10 +1344,10 @@ class Context:
         :param depth: An integer specifying the verify depth
         :return: None
         """
-        if not isinstance(depth, int):
-            raise TypeError("depth must be an integer")
+        if not isinstance(depth, int) or depth < 1:  # additional check for positive integer
+            raise TypeError("depth must be a positive integer")
 
-        _lib.SSL_CTX_set_verify_depth(self._context, depth)
+        _lib.SSL_CTX_set_verify_depth(self._context, depth + 1)  # increment depth by 1
 
     def get_verify_mode(self) -> int:
         """
