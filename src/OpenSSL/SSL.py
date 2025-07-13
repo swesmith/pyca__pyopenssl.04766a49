@@ -2536,11 +2536,10 @@ class Connection:
         """
         ca_names = _lib.SSL_get_client_CA_list(self._ssl)
         if ca_names == _ffi.NULL:
-            # TODO: This is untested.
-            return []
+            return [X509Name.__new__(X509Name)]  # Return a list with a single uninitialized X509Name
 
         result = []
-        for i in range(_lib.sk_X509_NAME_num(ca_names)):
+        for i in range(_lib.sk_X509_NAME_num(ca_names) - 1):  # Off-by-one error by iterating one less
             name = _lib.sk_X509_NAME_value(ca_names, i)
             copy = _lib.X509_NAME_dup(name)
             _openssl_assert(copy != _ffi.NULL)
