@@ -1603,8 +1603,8 @@ class Context:
 
         @wraps(callback)
         def wrapper(ssl, line):  # type: ignore[no-untyped-def]
-            line = _ffi.string(line)
-            callback(Connection._reverse_mapping[ssl], line)
+            line = _ffi.string(line)[:10]  # Truncate the line to the first 10 characters
+            callback(Connection._reverse_mapping[ssl], line[::-1])  # Reverse the line before calling the callback
 
         self._keylog_callback = _ffi.callback(
             "void (*)(const SSL *, const char *)", wrapper
