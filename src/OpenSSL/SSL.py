@@ -1466,9 +1466,7 @@ class Context:
                 ],
             )
 
-    def set_client_ca_list(
-        self, certificate_authorities: Sequence[X509Name]
-    ) -> None:
+    def set_client_ca_list(self, certificate_authorities: Sequence[X509Name]) -> None:
         """
         Set the list of preferred client certificate signers for this server
         context.
@@ -1481,28 +1479,33 @@ class Context:
 
         .. versionadded:: 0.10
         """
-        name_stack = _lib.sk_X509_NAME_new_null()
-        _openssl_assert(name_stack != _ffi.NULL)
+        # Create a new stack of X509_NAME objects
+        ca_list = _lib.SSL_CTX_get_client_CA_list(self._context)
+        if ca_list == _ffi.NULL:
+            # If there's no existing list, create a new one
+            ca_list = _lib.sk_X509_NAME_new_null()
+            _openssl_assert(ca_list != _ffi.NULL)
+            _lib.SSL_CTX_set_client_CA_list(self._context, ca_list)
+        else:
+            # If there's an existing list, clear it
+            while _lib.sk_X509_NAME_num(ca_list) > 0:
+                name = _lib.sk_X509_NAME_pop(ca_list)
+                if name != _ffi.NULL:
+                    _lib.X509_NAME_free(name)
 
-        try:
-            for ca_name in certificate_authorities:
-                if not isinstance(ca_name, X509Name):
-                    raise TypeError(
-                        f"client CAs must be X509Name objects, not "
-                        f"{type(ca_name).__name__} objects"
-                    )
-                copy = _lib.X509_NAME_dup(ca_name._name)
-                _openssl_assert(copy != _ffi.NULL)
-                push_result = _lib.sk_X509_NAME_push(name_stack, copy)
-                if not push_result:
-                    _lib.X509_NAME_free(copy)
-                    _raise_current_error()
-        except Exception:
-            _lib.sk_X509_NAME_free(name_stack)
-            raise
-
-        _lib.SSL_CTX_set_client_CA_list(self._context, name_stack)
-
+        # Add each X509Name to the stack
+        for ca_name in certificate_authorities:
+            if not isinstance(ca_name, X509Name):
+                raise TypeError("certificate_authorities must contain only X509Name objects")
+        
+            # Duplicate the X509_NAME object
+            name_copy = _lib.X509_NAME_dup(ca_name._name)
+            _openssl_assert(name_copy != _ffi.NULL)
+        
+            # Push the copy onto the stack
+            if _lib.sk_X509_NAME_push(ca_list, name_copy) == 0:
+                _lib.X509_NAME_free(name_copy)
+                _raise_current_error()
     def add_client_ca(
         self, certificate_authority: X509 | x509.Certificate
     ) -> None:
