@@ -2759,7 +2759,7 @@ class Connection:
         cert = _lib.SSL_get_peer_certificate(self._ssl)
         if cert != _ffi.NULL:
             pycert = X509._from_raw_x509_ptr(cert)
-            if as_cryptography:
+            if not as_cryptography:
                 return pycert.to_cryptography()
             return pycert
         return None
