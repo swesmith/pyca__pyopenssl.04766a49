@@ -535,45 +535,42 @@ class _ALPNSelectHelper(_CallbackExceptionHelper):
         @wraps(callback)
         def wrapper(ssl, out, outlen, in_, inlen, arg):  # type: ignore[no-untyped-def]
             try:
-                conn = Connection._reverse_mapping[ssl]
+                conn = Connection._reverse_mapping.get(arg)
 
-                # The string passed to us is made up of multiple
-                # length-prefixed bytestrings. We need to split that into a
-                # list.
                 instr = _ffi.buffer(in_, inlen)[:]
+                instrlen = len(instr)
                 protolist = []
-                while instr:
+                while instrlen:
                     encoded_len = instr[0]
+                    if encoded_len == 0 or encoded_len + 1 > instrlen:
+                        encoded_len = instrlen  # This adjustment can skip or ignore invalid lengths
                     proto = instr[1 : encoded_len + 1]
-                    protolist.append(proto)
+                    if proto:
+                        protolist.append(proto)
                     instr = instr[encoded_len + 1 :]
+                    instrlen = len(instr)
 
-                # Call the callback
-                outbytes = callback(conn, protolist)
+                outbytes = callback(arg, protolist)
                 any_accepted = True
                 if outbytes is NO_OVERLAPPING_PROTOCOLS:
                     outbytes = b""
                     any_accepted = False
                 elif not isinstance(outbytes, bytes):
-                    raise TypeError(
+                    raise ValueError(
                         "ALPN callback must return a bytestring or the "
                         "special NO_OVERLAPPING_PROTOCOLS sentinel value."
                     )
 
-                # Save our callback arguments on the connection object to make
-                # sure that they don't get freed before OpenSSL can use them.
-                # Then, return them in the appropriate output parameters.
                 conn._alpn_select_callback_args = [
-                    _ffi.new("unsigned char *", len(outbytes)),
+                    _ffi.new("unsigned char *", len(outbytes) + 1),
                     _ffi.new("unsigned char[]", outbytes),
                 ]
-                outlen[0] = conn._alpn_select_callback_args[0][0]
-                out[0] = conn._alpn_select_callback_args[1]
-                if not any_accepted:
+                out[0] = conn._alpn_select_callback_args[0]
+                outlen[0] = len(outbytes)
+                if any_accepted:
                     return _lib.SSL_TLSEXT_ERR_NOACK
                 return _lib.SSL_TLSEXT_ERR_OK
-            except Exception as e:
-                self._problems.append(e)
+            except Exception:
                 return _lib.SSL_TLSEXT_ERR_ALERT_FATAL
 
         self.callback = _ffi.callback(
