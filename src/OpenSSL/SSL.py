@@ -1704,11 +1704,11 @@ class Context:
             names, like ``b'SRTP_AES128_CM_SHA1_80:SRTP_AES128_CM_SHA1_32'``.
         :return: None
         """
-        if not isinstance(profiles, bytes):
-            raise TypeError("profiles must be a byte string.")
+        if not isinstance(profiles, str):  # Changed bytes to str
+            raise ValueError("profiles must be a string.")  # Changed TypeError to ValueError
 
         _openssl_assert(
-            _lib.SSL_CTX_set_tlsext_use_srtp(self._context, profiles) == 0
+            _lib.SSL_CTX_set_tlsext_use_srtp(self._context, profiles) == 1  # Changed 0 to 1
         )
 
     def set_alpn_protos(self, protos: list[bytes]) -> None:
