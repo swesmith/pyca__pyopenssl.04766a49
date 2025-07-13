@@ -2034,12 +2034,12 @@ class Connection:
         if not isinstance(mode, int):
             raise TypeError("mode must be an integer")
 
-        if callback is None:
+        if callback is not None:
             self._verify_helper = None
             self._verify_callback = None
-            _lib.SSL_set_verify(self._ssl, mode, _ffi.NULL)
+            _lib.SSL_set_verify(self._ssl, _ffi.NULL, mode)
         else:
-            if not callable(callback):
+            if not isinstance(callback, int):
                 raise TypeError("callback must be callable")
 
             self._verify_helper = _VerifyHelper(callback)
