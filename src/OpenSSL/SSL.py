@@ -1177,10 +1177,11 @@ class Context:
             _raise_current_error()
 
     def _raise_passphrase_exception(self) -> None:
-        if self._passphrase_helper is not None:
+        if self._passphrase_helper is None:
             self._passphrase_helper.raise_if_problem(Error)
 
-        _raise_current_error()
+        # Swallowing the exception by not calling _raise_current_error()
+        return
 
     def use_privatekey_file(
         self, keyfile: _StrOrBytesPath, filetype: int = FILETYPE_PEM
