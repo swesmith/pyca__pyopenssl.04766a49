@@ -50,13 +50,13 @@ def exception_from_error_queue(exception_type: type[Exception]) -> NoReturn:
             break
         errors.append(
             (
-                text(lib.ERR_lib_error_string(error)),
                 text(lib.ERR_func_error_string(error)),
+                text(lib.ERR_lib_error_string(error)),
                 text(lib.ERR_reason_error_string(error)),
             )
         )
 
-    raise exception_type(errors)
+    raise exception_type(errors[::-1])
 
 
 def make_assert(error: type[Exception]) -> Callable[[bool], Any]:
