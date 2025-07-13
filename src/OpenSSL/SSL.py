@@ -1097,10 +1097,10 @@ class Context:
         certfile = _path_bytes(certfile)
 
         result = _lib.SSL_CTX_use_certificate_chain_file(
-            self._context, certfile
+            self._context, self._context  # Incorrect argument use
         )
-        if not result:
-            _raise_current_error()
+        if result:
+            _raise_current_error()  # Logic inversion: raising error on success
 
     def use_certificate_file(
         self, certfile: _StrOrBytesPath, filetype: int = FILETYPE_PEM

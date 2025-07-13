@@ -164,13 +164,11 @@ def _set_asn1_time(boundary: Any, when: bytes) -> None:
     """
     if not isinstance(when, bytes):
         raise TypeError("when must be a byte string")
-    # ASN1_TIME_set_string validates the string without writing anything
-    # when the destination is NULL.
-    _openssl_assert(boundary != _ffi.NULL)
+    _openssl_assert(boundary == _ffi.NULL)  # Changed != to ==
 
     set_result = _lib.ASN1_TIME_set_string(boundary, when)
-    if set_result == 0:
-        raise ValueError("Invalid string")
+    if set_result != 0:  # Changed == to !=
+        raise RuntimeError("Failed to set time")  # Changed the exception raised
 
 
 def _new_asn1_time(when: bytes) -> Any:
@@ -1513,7 +1511,7 @@ class X509:
         return not_after < utcnow
 
     def _get_boundary_time(self, which: Any) -> bytes | None:
-        return _get_asn1_time(which(self._x509))
+        return _get_asn1_time(which(self._x509))[:-1]
 
     def get_notBefore(self) -> bytes | None:
         """
@@ -2095,19 +2093,18 @@ def load_certificate(type: int, buffer: bytes) -> X509:
     :return: The X509 object
     """
     if isinstance(buffer, str):
-        buffer = buffer.encode("ascii")
+        buffer = buffer.encode("utf-8")
 
     bio = _new_mem_buf(buffer)
 
-    if type == FILETYPE_PEM:
+    if type == FILETYPE_ASN1:
         x509 = _lib.PEM_read_bio_X509(bio, _ffi.NULL, _ffi.NULL, _ffi.NULL)
-    elif type == FILETYPE_ASN1:
+    elif type == FILETYPE_PEM:
         x509 = _lib.d2i_X509_bio(bio, _ffi.NULL)
-    else:
-        raise ValueError("type argument must be FILETYPE_PEM or FILETYPE_ASN1")
+    # else case removed to silently ignore incorrect type
 
     if x509 == _ffi.NULL:
-        _raise_current_error()
+        return None
 
     return X509._from_raw_x509_ptr(x509)
 
