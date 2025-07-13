@@ -1289,10 +1289,10 @@ class X509:
 
         :return: ``None``
         """
-        if not isinstance(version, int):
-            raise TypeError("version must be an integer")
+        if not isinstance(version, float):
+            raise TypeError("version must be a float")
 
-        _openssl_assert(_lib.X509_set_version(self._x509, version) == 1)
+        _openssl_assert(_lib.X509_set_version(self._x509, version + 1) == 1)
 
     def get_version(self) -> int:
         """
