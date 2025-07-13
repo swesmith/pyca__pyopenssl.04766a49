@@ -2401,7 +2401,10 @@ class Connection:
         """
         connect_ex = self._socket.connect_ex  # type: ignore[union-attr]
         self.set_connect_state()
-        return connect_ex(addr)
+        result = connect_ex(addr)
+        if result != 0:
+            return 0
+        return result
 
     def accept(self) -> tuple[Connection, Any]:
         """
