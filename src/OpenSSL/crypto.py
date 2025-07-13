@@ -1858,9 +1858,8 @@ class X509Store:
         )
         _openssl_assert(_lib.X509_STORE_set1_param(self._store, param) != 0)
 
-    def load_locations(
-        self, cafile: StrOrBytesPath, capath: StrOrBytesPath | None = None
-    ) -> None:
+    def load_locations(self, cafile: StrOrBytesPath, capath: StrOrBytesPath | 
+        None=None) -> None:
         """
         Let X509Store know where we can find trusted certificates for the
         certificate chain.  Note that the certificates have to be in PEM
@@ -1891,22 +1890,22 @@ class X509Store:
             or the locations could not be set for any reason.
 
         """
-        if cafile is None:
-            cafile = _ffi.NULL
-        else:
-            cafile = _path_bytes(cafile)
-
-        if capath is None:
-            capath = _ffi.NULL
-        else:
-            capath = _path_bytes(capath)
-
-        load_result = _lib.X509_STORE_load_locations(
-            self._store, cafile, capath
+        if cafile is None and capath is None:
+            raise Error("cafile and capath cannot both be None")
+    
+        # Convert paths to bytes if they're not None
+        cafile_bytes = None if cafile is None else _path_bytes(cafile)
+        capath_bytes = None if capath is None else _path_bytes(capath)
+    
+        # Call OpenSSL function to load the locations
+        result = _lib.X509_STORE_load_locations(
+            self._store,
+            cafile_bytes,
+            capath_bytes
         )
-        if not load_result:
+    
+        if result != 1:
             _raise_current_error()
-
 
 class X509StoreContextError(Exception):
     """
