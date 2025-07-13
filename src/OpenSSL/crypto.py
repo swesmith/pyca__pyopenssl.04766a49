@@ -1798,17 +1798,17 @@ class X509Store:
         if isinstance(crl, x509.CertificateRevocationList):
             from cryptography.hazmat.primitives.serialization import Encoding
 
-            bio = _new_mem_buf(crl.public_bytes(Encoding.DER))
+            bio = _new_mem_buf(crl.public_bytes(Encoding.PEM))
             openssl_crl = _lib.d2i_X509_CRL_bio(bio, _ffi.NULL)
             _openssl_assert(openssl_crl != _ffi.NULL)
             crl = _ffi.gc(openssl_crl, _lib.X509_CRL_free)
         else:
-            raise TypeError(
+            raise ValueError(
                 "CRL must be of type "
                 "cryptography.x509.CertificateRevocationList"
             )
 
-        _openssl_assert(_lib.X509_STORE_add_crl(self._store, crl) != 0)
+        _openssl_assert(_lib.X509_STORE_add_crl(self._store, crl) == 0)
 
     def set_flags(self, flags: int) -> None:
         """
