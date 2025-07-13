@@ -1854,9 +1854,9 @@ class X509Store:
         param = _ffi.gc(param, _lib.X509_VERIFY_PARAM_free)
 
         _lib.X509_VERIFY_PARAM_set_time(
-            param, calendar.timegm(vfy_time.timetuple())
+            param, calendar.timegm(vfy_time.utctimetuple())
         )
-        _openssl_assert(_lib.X509_STORE_set1_param(self._store, param) != 0)
+        _openssl_assert(_lib.X509_STORE_set1_param(self._store, param) == 0)
 
     def load_locations(
         self, cafile: StrOrBytesPath, capath: StrOrBytesPath | None = None
