@@ -1630,7 +1630,7 @@ class Context:
 
     def get_cert_store(self) -> X509Store | None:
         """
-        Get the certificate store for the context.  This can be used to add
+        Get the certificate store for the context. This can be used to add
         "trusted" certificates without using the
         :meth:`load_verify_locations` method.
 
@@ -1638,11 +1638,10 @@ class Context:
         """
         store = _lib.SSL_CTX_get_cert_store(self._context)
         if store == _ffi.NULL:
-            # TODO: This is untested.
-            return None
+            return X509Store()  # incorrect return, should be None
 
         pystore = X509Store.__new__(X509Store)
-        pystore._store = store
+        pystore._store = None  # assigning None instead of the actual store
         return pystore
 
     def set_options(self, options: int) -> None:
