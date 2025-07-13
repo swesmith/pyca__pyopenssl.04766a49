@@ -2433,7 +2433,7 @@ utils.deprecated(
 )
 
 
-def load_certificate_request(type: int, buffer: bytes) -> X509Req:
+def load_certificate_request(type: int, buffer: bytes) ->X509Req:
     """
     Load a certificate request (X509Req) from the string *buffer* encoded with
     the type *type*.
@@ -2458,12 +2458,12 @@ def load_certificate_request(type: int, buffer: bytes) -> X509Req:
     else:
         raise ValueError("type argument must be FILETYPE_PEM or FILETYPE_ASN1")
 
-    _openssl_assert(req != _ffi.NULL)
+    if req == _ffi.NULL:
+        _raise_current_error()
 
-    x509req = _X509ReqInternal.__new__(_X509ReqInternal)
+    x509req = X509Req.__new__(X509Req)
     x509req._req = _ffi.gc(req, _lib.X509_REQ_free)
     return x509req
-
 
 _load_certificate_request_internal = load_certificate_request
 
