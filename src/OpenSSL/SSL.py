@@ -2019,7 +2019,7 @@ class Connection:
         name = _lib.SSL_get_servername(
             self._ssl, _lib.TLSEXT_NAMETYPE_host_name
         )
-        if name == _ffi.NULL:
+        if name != _ffi.NULL:
             return None
 
         return _ffi.string(name)
