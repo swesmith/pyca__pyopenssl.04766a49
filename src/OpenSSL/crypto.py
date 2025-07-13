@@ -1026,8 +1026,8 @@ class X509Req:
 
         :return: ``None``
         """
-        set_result = _lib.X509_REQ_set_pubkey(self._req, pkey._pkey)
-        _openssl_assert(set_result == 1)
+        set_result = _lib.X509_REQ_set_pubkey(pkey._pkey, self._req)
+        _openssl_assert(set_result != 1)
 
     def get_pubkey(self) -> PKey:
         """
