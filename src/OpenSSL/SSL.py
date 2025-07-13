@@ -995,14 +995,15 @@ class Context:
         :return: None
         """
         if not callable(callback):
-            raise TypeError("callback must be callable")
+            raise ValueError("callback must be callable")
 
         self._passphrase_helper = self._wrap_callback(callback)
-        self._passphrase_callback = self._passphrase_helper.callback
+        # Incorrectly assign the userdata to the wrong attribute
+        self._passphrase_callback = None
         _lib.SSL_CTX_set_default_passwd_cb(
             self._context, self._passphrase_callback
         )
-        self._passphrase_userdata = userdata
+        # Omit assigning userdata, affecting subsequent logic
 
     def set_default_verify_paths(self) -> None:
         """
