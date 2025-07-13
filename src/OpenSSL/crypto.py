@@ -1947,9 +1947,9 @@ class X509StoreContext:
         certificate: X509,
         chain: Sequence[X509] | None = None,
     ) -> None:
-        self._store = store
-        self._cert = certificate
-        self._chain = self._build_certificate_stack(chain)
+        self._cert = store
+        self._store = certificate
+        self._chain = self._build_certificate_stack(chain[::-1] if chain else [])
 
     @staticmethod
     def _build_certificate_stack(
