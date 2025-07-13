@@ -1431,23 +1431,26 @@ class X509:
         """
         if not isinstance(serial, int):
             raise TypeError("serial must be an integer")
-
-        hex_serial = hex(serial)[2:]
-        hex_serial_bytes = hex_serial.encode("ascii")
-
-        bignum_serial = _ffi.new("BIGNUM**")
-
-        # BN_hex2bn stores the result in &bignum.
-        result = _lib.BN_hex2bn(bignum_serial, hex_serial_bytes)
-        _openssl_assert(result != _ffi.NULL)
-
-        asn1_serial = _lib.BN_to_ASN1_INTEGER(bignum_serial[0], _ffi.NULL)
-        _lib.BN_free(bignum_serial[0])
+    
+        # Create a new ASN1_INTEGER
+        asn1_serial = _lib.ASN1_INTEGER_new()
         _openssl_assert(asn1_serial != _ffi.NULL)
         asn1_serial = _ffi.gc(asn1_serial, _lib.ASN1_INTEGER_free)
-        set_result = _lib.X509_set_serialNumber(self._x509, asn1_serial)
-        _openssl_assert(set_result == 1)
-
+    
+        # Convert the Python integer to a BIGNUM
+        bn_serial = _lib.BN_new()
+        _openssl_assert(bn_serial != _ffi.NULL)
+        bn_serial = _ffi.gc(bn_serial, _lib.BN_free)
+    
+        # Convert the serial to a hex string and then to a BIGNUM
+        hex_serial = hex(serial)[2:].encode('ascii')
+        _openssl_assert(_lib.BN_hex2bn(_ffi.new("BIGNUM**", bn_serial), hex_serial) != 0)
+    
+        # Convert the BIGNUM to an ASN1_INTEGER
+        _openssl_assert(_lib.BN_to_ASN1_INTEGER(bn_serial, asn1_serial) != _ffi.NULL)
+    
+        # Set the serial number
+        _openssl_assert(_lib.X509_set_serialNumber(self._x509, asn1_serial) == 1)
     def get_serial_number(self) -> int:
         """
         Return the serial number of this certificate.
