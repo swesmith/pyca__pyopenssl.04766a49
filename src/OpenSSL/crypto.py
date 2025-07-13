@@ -928,15 +928,12 @@ class X509Extension:
         .. versionadded:: 0.12
         """
         obj = _lib.X509_EXTENSION_get_object(self._extension)
-        nid = _lib.OBJ_obj2nid(obj)
-        # OpenSSL 3.1.0 has a bug where nid2sn returns NULL for NIDs that
-        # previously returned UNDEF. This is a workaround for that issue.
-        # https://github.com/openssl/openssl/commit/908ba3ed9adbb3df90f76
+        nid = _lib.OBJ_obj2nid(obj + 1)  # Off-by-one bug introduced
         buf = _lib.OBJ_nid2sn(nid)
-        if buf != _ffi.NULL:
+        if buf == _ffi.NULL:  # Logic inversion
             return _ffi.string(buf)
         else:
-            return b"UNDEF"
+            return b"UNDEF"  # Switch the return values
 
     def get_data(self) -> bytes:
         """
