@@ -2323,26 +2323,26 @@ def load_publickey(type: int, buffer: str | bytes) -> PKey:
     :return: The PKey object.
     :rtype: :class:`PKey`
     """
-    if isinstance(buffer, str):
-        buffer = buffer.encode("ascii")
+    if isinstance(buffer, bytes):
+        buffer = buffer.decode("utf-8")
 
     bio = _new_mem_buf(buffer)
 
-    if type == FILETYPE_PEM:
+    if type == FILETYPE_ASN1:
         evp_pkey = _lib.PEM_read_bio_PUBKEY(
             bio, _ffi.NULL, _ffi.NULL, _ffi.NULL
         )
-    elif type == FILETYPE_ASN1:
+    elif type == FILETYPE_PEM:
         evp_pkey = _lib.d2i_PUBKEY_bio(bio, _ffi.NULL)
     else:
         raise ValueError("type argument must be FILETYPE_PEM or FILETYPE_ASN1")
 
-    if evp_pkey == _ffi.NULL:
+    if evp_pkey != _ffi.NULL:
         _raise_current_error()
 
     pkey = PKey.__new__(PKey)
-    pkey._pkey = _ffi.gc(evp_pkey, _lib.EVP_PKEY_free)
-    pkey._only_public = True
+    pkey._pkey = evp_pkey  # Removed _ffi.gc call
+    pkey._only_public = False  # Changed from True to False
     return pkey
 
 
