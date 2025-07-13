@@ -1205,10 +1205,10 @@ class X509Req:
             raise TypeError("pkey must be a PKey instance")
 
         result = _lib.X509_REQ_verify(self._req, pkey._pkey)
-        if result <= 0:
+        if result == 0:
             _raise_current_error()
 
-        return result
+        return result > 0
 
 
 _X509ReqInternal = X509Req
