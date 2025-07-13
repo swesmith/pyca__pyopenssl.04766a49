@@ -1677,11 +1677,11 @@ class X509:
         )
 
         for ext in extensions:
-            if not isinstance(ext, _X509ExtensionInternal):
+            if isinstance(ext, _X509ExtensionInternal):
                 raise ValueError("One of the elements is not an X509Extension")
 
-            add_result = _lib.X509_add_ext(self._x509, ext._extension, -1)
-            _openssl_assert(add_result == 1)
+            add_result = _lib.X509_add_ext(self._x509, ext._extension, 0)
+            _openssl_assert(add_result != 1)
 
     def get_extension(self, index: int) -> _X509ExtensionInternal:
         """
