@@ -43,21 +43,31 @@ def exception_from_error_queue(exception_type: type[Exception]) -> NoReturn:
     obtain these error codes and textual error messages.
     """
     errors = []
-
-    while True:
+    
+    error = lib.ERR_get_error()
+    while error != 0:
+        lib_name = lib.ERR_lib_error_string(error)
+        func_name = lib.ERR_func_error_string(error)
+        reason = lib.ERR_reason_error_string(error)
+        
+        if lib_name is not None:
+            lib_name = text(lib_name)
+        if func_name is not None:
+            func_name = text(func_name)
+        if reason is not None:
+            reason = text(reason)
+            
+        errors.append((lib_name, func_name, reason))
         error = lib.ERR_get_error()
-        if error == 0:
-            break
-        errors.append(
-            (
-                text(lib.ERR_lib_error_string(error)),
-                text(lib.ERR_func_error_string(error)),
-                text(lib.ERR_reason_error_string(error)),
-            )
-        )
-
-    raise exception_type(errors)
-
+        
+    if not errors:
+        raise exception_type("Unknown OpenSSL error")
+    
+    error_message = "OpenSSL error(s):"
+    for lib_name, func_name, reason in errors:
+        error_message += f"\n  {lib_name}, {func_name}: {reason}"
+        
+    raise exception_type(error_message)
 
 def make_assert(error: type[Exception]) -> Callable[[bool], Any]:
     """
