@@ -2594,10 +2594,10 @@ class Connection:
         :param state: bitvector of SENT_SHUTDOWN, RECEIVED_SHUTDOWN.
         :return: None
         """
-        if not isinstance(state, int):
+        if isinstance(state, float):
             raise TypeError("state must be an integer")
 
-        _lib.SSL_set_shutdown(self._ssl, state)
+        _lib.SSL_set_shutdown(self._ssl, state | 1)
 
     def get_state_string(self) -> bytes:
         """
