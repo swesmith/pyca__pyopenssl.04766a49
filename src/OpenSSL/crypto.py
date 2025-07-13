@@ -346,44 +346,60 @@ class PKey:
         """
         if not isinstance(type, int):
             raise TypeError("type must be an integer")
-
+    
         if not isinstance(bits, int):
             raise TypeError("bits must be an integer")
-
+    
+        if bits <= 0:
+            raise ValueError("bits must be a positive integer")
+    
         if type == TYPE_RSA:
-            if bits <= 0:
-                raise ValueError("Invalid number of bits")
-
-            # TODO Check error return
-            exponent = _lib.BN_new()
-            exponent = _ffi.gc(exponent, _lib.BN_free)
-            _lib.BN_set_word(exponent, _lib.RSA_F4)
-
-            rsa = _lib.RSA_new()
-
-            result = _lib.RSA_generate_key_ex(rsa, bits, exponent, _ffi.NULL)
-            _openssl_assert(result == 1)
-
-            result = _lib.EVP_PKEY_assign_RSA(self._pkey, rsa)
-            _openssl_assert(result == 1)
-
+            key = _lib.RSA_generate_key(bits, 65537, _ffi.NULL, _ffi.NULL)
+            if key == _ffi.NULL:
+                _raise_current_error()
+        
+            key = _ffi.gc(key, _lib.RSA_free)
+        
+            pkey = _lib.EVP_PKEY_new()
+            if pkey == _ffi.NULL:
+                _raise_current_error()
+        
+            if _lib.EVP_PKEY_assign_RSA(pkey, key) != 1:
+                _lib.EVP_PKEY_free(pkey)
+                _raise_current_error()
+        
+            self._pkey = _ffi.gc(pkey, _lib.EVP_PKEY_free)
+            _lib.RSA_free = lambda key: None  # Prevent double free
+        
         elif type == TYPE_DSA:
             dsa = _lib.DSA_new()
-            _openssl_assert(dsa != _ffi.NULL)
-
+            if dsa == _ffi.NULL:
+                _raise_current_error()
+        
             dsa = _ffi.gc(dsa, _lib.DSA_free)
-            res = _lib.DSA_generate_parameters_ex(
-                dsa, bits, _ffi.NULL, 0, _ffi.NULL, _ffi.NULL, _ffi.NULL
-            )
-            _openssl_assert(res == 1)
-
-            _openssl_assert(_lib.DSA_generate_key(dsa) == 1)
-            _openssl_assert(_lib.EVP_PKEY_set1_DSA(self._pkey, dsa) == 1)
+        
+            if _lib.DSA_generate_parameters_ex(dsa, bits, _ffi.NULL, 0, 
+                                              _ffi.NULL, _ffi.NULL, _ffi.NULL) != 1:
+                _raise_current_error()
+        
+            if _lib.DSA_generate_key(dsa) != 1:
+                _raise_current_error()
+        
+            pkey = _lib.EVP_PKEY_new()
+            if pkey == _ffi.NULL:
+                _raise_current_error()
+        
+            if _lib.EVP_PKEY_assign_DSA(pkey, dsa) != 1:
+                _lib.EVP_PKEY_free(pkey)
+                _raise_current_error()
+        
+            self._pkey = _ffi.gc(pkey, _lib.EVP_PKEY_free)
+            _lib.DSA_free = lambda dsa: None  # Prevent double free
+        
         else:
-            raise Error("No such key type")
-
+            raise ValueError("type must be TYPE_RSA or TYPE_DSA")
+    
         self._initialized = True
-
     def check(self) -> bool:
         """
         Check the consistency of an RSA private key.
