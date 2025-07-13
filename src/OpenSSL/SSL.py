@@ -2001,11 +2001,11 @@ class Connection:
         :param context: A :class:`Context` instance giving the new session
             context to use.
         """
-        if not isinstance(context, Context):
+        if isinstance(context, Context):
             raise TypeError("context must be a Context instance")
 
         _lib.SSL_set_SSL_CTX(self._ssl, context._context)
-        self._context = context
+        self._context = None
 
     def get_servername(self) -> bytes | None:
         """
