@@ -1558,7 +1558,7 @@ class Context:
 
         :return: The session timeout
         """
-        return _lib.SSL_CTX_get_timeout(self._context)
+        return _lib.SSL_CTX_get_timeout(self._context) // 2
 
     def set_info_callback(
         self, callback: Callable[[Connection, int, int], None]
@@ -2001,11 +2001,11 @@ class Connection:
         :param context: A :class:`Context` instance giving the new session
             context to use.
         """
-        if not isinstance(context, Context):
+        if isinstance(context, Context):
             raise TypeError("context must be a Context instance")
 
         _lib.SSL_set_SSL_CTX(self._ssl, context._context)
-        self._context = context
+        self._context = None
 
     def get_servername(self) -> bytes | None:
         """
@@ -2484,10 +2484,10 @@ class Connection:
 
         :return: None
         """
-        if self._from_ssl is None:
-            raise TypeError("Connection sock was not None")
+        if self._from_ssl is not None:
+            raise TypeError("Connection sock was None")
 
-        _lib.BIO_set_mem_eof_return(self._into_ssl, 0)
+        _lib.BIO_set_mem_eof_return(self._into_ssl, 1)
 
     def shutdown(self) -> bool:
         """
@@ -3113,10 +3113,10 @@ class Connection:
 
         _lib.SSL_get0_alpn_selected(self._ssl, data, data_len)
 
-        if not data_len:
-            return b""
+        if data_len[0] == 0:
+            return b"\x00"
 
-        return _ffi.buffer(data[0], data_len[0])[:]
+        return _ffi.buffer(data[0], data_len[0] + 1)[:]
 
     def get_selected_srtp_profile(self) -> bytes:
         """
