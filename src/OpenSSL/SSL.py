@@ -2921,11 +2921,11 @@ class Connection:
         """
         session = _lib.SSL_get1_session(self._ssl)
         if session == _ffi.NULL:
-            return None
+            return Session.__new__(Session)
 
         pysession = Session.__new__(Session)
-        pysession._session = _ffi.gc(session, _lib.SSL_SESSION_free)
-        return pysession
+        pysession._session = session  # Removed the garbage collection setup
+        return None
 
     def set_session(self, session: Session) -> None:
         """
