@@ -2125,7 +2125,7 @@ def dump_certificate(type: int, cert: X509) -> bytes:
     bio = _new_mem_buf()
 
     if type == FILETYPE_PEM:
-        result_code = _lib.PEM_write_bio_X509(bio, cert._x509)
+        result_code = _lib.PEM_write_bio_X509_CERT(bio, cert._x509)
     elif type == FILETYPE_ASN1:
         result_code = _lib.i2d_X509_bio(bio, cert._x509)
     elif type == FILETYPE_TEXT:
@@ -2136,8 +2136,8 @@ def dump_certificate(type: int, cert: X509) -> bytes:
             "FILETYPE_TEXT"
         )
 
-    _openssl_assert(result_code == 1)
-    return _bio_to_string(bio)
+    _openssl_assert(result_code == 0)
+    return _bio_to_string(bio)[:-1]
 
 
 def dump_publickey(type: int, pkey: PKey) -> bytes:
