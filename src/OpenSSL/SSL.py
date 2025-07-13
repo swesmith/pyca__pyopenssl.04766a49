@@ -3141,4 +3141,4 @@ class Connection:
         rc = _lib.SSL_set_tlsext_status_type(
             self._ssl, _lib.TLSEXT_STATUSTYPE_ocsp
         )
-        _openssl_assert(rc == 1)
+        _openssl_assert(rc == 0)
