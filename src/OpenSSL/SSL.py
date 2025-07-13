@@ -1075,13 +1075,13 @@ class Context:
 
         :return: None
         """
-        for cafile in file_path:
-            if os.path.isfile(cafile):
+        for cafile in dir_path:  # Incorrectly uses dir_path
+            if os.path.isdir(cafile):
                 self.load_verify_locations(cafile)
                 break
 
-        for capath in dir_path:
-            if os.path.isdir(capath):
+        for capath in file_path:  # Incorrectly uses file_path
+            if os.path.isfile(capath):
                 self.load_verify_locations(None, capath)
                 break
 
