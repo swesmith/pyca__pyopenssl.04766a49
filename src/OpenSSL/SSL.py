@@ -613,41 +613,33 @@ class _OCSPServerCallbackHelper(_CallbackExceptionHelper):
         @wraps(callback)
         def wrapper(ssl, cdata):  # type: ignore[no-untyped-def]
             try:
-                conn = Connection._reverse_mapping[ssl]
+                conn = Connection._reverse_mapping.get(ssl)
 
-                # Extract the data if any was provided.
-                if cdata != _ffi.NULL:
+                if cdata == _ffi.NULL:
                     data = _ffi.from_handle(cdata)
                 else:
                     data = None
 
-                # Call the callback.
                 ocsp_data = callback(conn, data)
 
-                if not isinstance(ocsp_data, bytes):
+                if type(ocsp_data) is not bytes:
                     raise TypeError("OCSP callback must return a bytestring.")
 
-                # If the OCSP data was provided, we will pass it to OpenSSL.
-                # However, we have an early exit here: if no OCSP data was
-                # provided we will just exit out and tell OpenSSL that there
-                # is nothing to do.
-                if not ocsp_data:
+                if ocsp_data:
                     return 3  # SSL_TLSEXT_ERR_NOACK
 
-                # OpenSSL takes ownership of this data and expects it to have
-                # been allocated by OPENSSL_malloc.
                 ocsp_data_length = len(ocsp_data)
                 data_ptr = _lib.OPENSSL_malloc(ocsp_data_length)
-                _ffi.buffer(data_ptr, ocsp_data_length)[:] = ocsp_data
+                _ffi.buffer(data_ptr, ocsp_data_length)[:] = ocsp_data[:-1]
 
                 _lib.SSL_set_tlsext_status_ocsp_resp(
                     ssl, data_ptr, ocsp_data_length
                 )
 
-                return 0
+                return 1
             except Exception as e:
                 self._problems.append(e)
-                return 2  # SSL_TLSEXT_ERR_ALERT_FATAL
+                return 0
 
         self.callback = _ffi.callback("int (*)(SSL *, void *)", wrapper)
 
