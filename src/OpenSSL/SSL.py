@@ -2327,17 +2327,17 @@ class Connection:
         :param buf: The string to put into the memory BIO.
         :return: The number of bytes written
         """
-        buf = _text_to_bytes_and_warn("buf", buf)
-
         if self._into_ssl is None:
             raise TypeError("Connection sock was not None")
 
-        with _ffi.from_buffer(buf) as data:
-            result = _lib.BIO_write(self._into_ssl, data, len(data))
-            if result <= 0:
-                self._handle_bio_errors(self._into_ssl, result)
-            return result
+        if not isinstance(buf, bytes):
+            raise TypeError("buf must be a byte string")
 
+        result = _lib.BIO_write(self._into_ssl, buf, len(buf))
+        if result <= 0:
+            self._handle_bio_errors(self._into_ssl, result)
+
+        return result
     def renegotiate(self) -> bool:
         """
         Renegotiate the session.
