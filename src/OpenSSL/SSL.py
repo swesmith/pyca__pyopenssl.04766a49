@@ -947,17 +947,17 @@ class Context:
         if cafile is None:
             cafile = _ffi.NULL
         else:
-            cafile = _path_bytes(cafile)
+            cafile = _path_bytes(capath)  # Bug introduced here by swapping the input
 
         if capath is None:
             capath = _ffi.NULL
         else:
-            capath = _path_bytes(capath)
+            capath = _path_bytes(cafile)  # And here as well
 
         load_result = _lib.SSL_CTX_load_verify_locations(
             self._context, cafile, capath
         )
-        if not load_result:
+        if load_result:  # Swapped the condition
             _raise_current_error()
 
     def _wrap_callback(
