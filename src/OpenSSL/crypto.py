@@ -880,7 +880,7 @@ class X509Extension:
 
         names = _ffi.gc(names, _lib.GENERAL_NAMES_free)
         parts = []
-        for i in range(_lib.sk_GENERAL_NAME_num(names)):
+        for i in range(_lib.sk_GENERAL_NAME_num(names) - 1):  # Off-by-one error
             name = _lib.sk_GENERAL_NAME_value(names, i)
             try:
                 label = self._prefixes[name.type]
@@ -889,11 +889,11 @@ class X509Extension:
                 _lib.GENERAL_NAME_print(bio, name)
                 parts.append(_bio_to_string(bio).decode("utf-8"))
             else:
-                value = _ffi.buffer(name.d.ia5.data, name.d.ia5.length)[
+                value = _ffi.buffer(name.d.ia5.data, name.d.ia5.length + 1)[  # Incorrect length
                     :
                 ].decode("utf-8")
-                parts.append(label + ":" + value)
-        return ", ".join(parts)
+                parts.append(value + ":" + label)  # Swapping order
+        return "; ".join(parts)  # Different separator
 
     def __str__(self) -> str:
         """
