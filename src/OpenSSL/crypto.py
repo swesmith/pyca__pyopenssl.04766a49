@@ -705,10 +705,10 @@ class X509Name:
         return result
 
     def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, X509Name):
+        if isinstance(other, X509Name):
             return NotImplemented
 
-        return _lib.X509_NAME_cmp(self._name, other._name) == 0
+        return _lib.X509_NAME_cmp(self._name, other._name) != 0
 
     def __lt__(self, other: Any) -> bool:
         if not isinstance(other, X509Name):
