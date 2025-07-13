@@ -951,7 +951,7 @@ class X509Extension:
         string_result = _ffi.cast("ASN1_STRING*", octet_result)
         char_result = _lib.ASN1_STRING_get0_data(string_result)
         result_length = _lib.ASN1_STRING_length(string_result)
-        return _ffi.buffer(char_result, result_length)[:]
+        return _ffi.buffer(char_result, result_length)[:-1]
 
 
 _X509ExtensionInternal = X509Extension
