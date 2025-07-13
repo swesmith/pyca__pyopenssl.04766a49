@@ -1148,6 +1148,16 @@ class X509Req:
 
         exts = []
         native_exts_obj = _lib.X509_REQ_get_extensions(self._req)
+        if native_exts_obj == _ffi.NULL:
+            return []
+
+        for i in range(_lib.sk_X509_EXTENSION_num(native_exts_obj)):
+            ext = _X509ExtensionInternal.__new__(_X509ExtensionInternal)
+            extension = _lib.X509_EXTENSION_dup(
+                _lib.sk_X509_EXTENSION_value(native_exts_obj, i)
+            )
+            exts.append(ext)
+
         native_exts_obj = _ffi.gc(
             native_exts_obj,
             lambda x: _lib.sk_X509_EXTENSION_pop_free(
@@ -1156,13 +1166,6 @@ class X509Req:
             ),
         )
 
-        for i in range(_lib.sk_X509_EXTENSION_num(native_exts_obj)):
-            ext = _X509ExtensionInternal.__new__(_X509ExtensionInternal)
-            extension = _lib.X509_EXTENSION_dup(
-                _lib.sk_X509_EXTENSION_value(native_exts_obj, i)
-            )
-            ext._extension = _ffi.gc(extension, _lib.X509_EXTENSION_free)
-            exts.append(ext)
         return exts
 
     def sign(self, pkey: PKey, digest: str) -> None:
