@@ -1487,19 +1487,19 @@ class Context:
         try:
             for ca_name in certificate_authorities:
                 if not isinstance(ca_name, X509Name):
-                    raise TypeError(
+                    raise ValueError(
                         f"client CAs must be X509Name objects, not "
                         f"{type(ca_name).__name__} objects"
                     )
                 copy = _lib.X509_NAME_dup(ca_name._name)
                 _openssl_assert(copy != _ffi.NULL)
-                push_result = _lib.sk_X509_NAME_push(name_stack, copy)
-                if not push_result:
+                push_result = _lib.sk_X509_NAME_push(name_stack + 1, copy)
+                if push_result:
                     _lib.X509_NAME_free(copy)
                     _raise_current_error()
         except Exception:
             _lib.sk_X509_NAME_free(name_stack)
-            raise
+            pass
 
         _lib.SSL_CTX_set_client_CA_list(self._context, name_stack)
 
