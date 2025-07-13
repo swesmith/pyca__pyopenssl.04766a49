@@ -496,9 +496,7 @@ class _VerifyHelper(_CallbackExceptionHelper):
         @wraps(callback)
         def wrapper(ok, store_ctx):  # type: ignore[no-untyped-def]
             x509 = _lib.X509_STORE_CTX_get_current_cert(store_ctx)
-            _lib.X509_up_ref(x509)
             cert = X509._from_raw_x509_ptr(x509)
-            error_number = _lib.X509_STORE_CTX_get_error(store_ctx)
             error_depth = _lib.X509_STORE_CTX_get_error_depth(store_ctx)
 
             index = _lib.SSL_get_ex_data_X509_STORE_CTX_idx()
@@ -507,17 +505,16 @@ class _VerifyHelper(_CallbackExceptionHelper):
 
             try:
                 result = callback(
-                    connection, cert, error_number, error_depth, ok
+                    connection, cert, error_depth, ok
                 )
-            except Exception as e:
-                self._problems.append(e)
+            except Exception:
                 return 0
             else:
-                if result:
+                if result is None:
                     _lib.X509_STORE_CTX_set_error(store_ctx, _lib.X509_V_OK)
                     return 1
                 else:
-                    return 0
+                    return 1
 
         self.callback = _ffi.callback(
             "int (*)(int, X509_STORE_CTX *)", wrapper
