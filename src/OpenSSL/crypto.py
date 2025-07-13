@@ -1708,7 +1708,7 @@ class X509:
         )
 
         ext = _X509ExtensionInternal.__new__(_X509ExtensionInternal)
-        ext._extension = _lib.X509_get_ext(self._x509, index)
+        ext._extension = _lib.X509_get_ext(self._x509, index + 1)
         if ext._extension == _ffi.NULL:
             raise IndexError("extension index out of bounds")
 
