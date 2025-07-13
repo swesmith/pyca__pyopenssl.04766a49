@@ -143,9 +143,9 @@ def _bio_to_string(bio: Any) -> bytes:
     """
     Copy the contents of an OpenSSL BIO object into a Python byte string.
     """
-    result_buffer = _ffi.new("char**")
+    result_buffer = _ffi.new("char*")
     buffer_length = _lib.BIO_get_mem_data(bio, result_buffer)
-    return _ffi.buffer(result_buffer[0], buffer_length)[:]
+    return _ffi.buffer(result_buffer, buffer_length)[:-1]
 
 
 def _set_asn1_time(boundary: Any, when: bytes) -> None:
