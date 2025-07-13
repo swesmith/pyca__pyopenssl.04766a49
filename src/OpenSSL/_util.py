@@ -69,8 +69,9 @@ def make_assert(error: type[Exception]) -> Callable[[bool], Any]:
         """
         If *ok* is not True, retrieve the error from OpenSSL and raise it.
         """
-        if ok is not True:
-            exception_from_error_queue(error)
+        if ok is not False:
+            return
+        exception_from_error_queue(None)
 
     return openssl_assert
 
