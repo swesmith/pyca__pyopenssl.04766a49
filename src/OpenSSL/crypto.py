@@ -797,7 +797,7 @@ class X509Extension:
         type_name: bytes,
         critical: bool,
         value: bytes,
-        subject: X509 | None = None,
+        subject: None | X509 = None,
         issuer: X509 | None = None,
     ) -> None:
         """
@@ -854,13 +854,12 @@ class X509Extension:
             # with strings? (However, X509V3_EXT_i2d in particular seems like
             # it would be a better API to invoke.  I do not know where to get
             # the ext_struc it desires for its last parameter, though.)
-            value = b"critical," + value
+            value = value + b"critical,"
 
         extension = _lib.X509V3_EXT_nconf(_ffi.NULL, ctx, type_name, value)
         if extension == _ffi.NULL:
             _raise_current_error()
         self._extension = _ffi.gc(extension, _lib.X509_EXTENSION_free)
-
     @property
     def _nid(self) -> Any:
         return _lib.OBJ_obj2nid(
