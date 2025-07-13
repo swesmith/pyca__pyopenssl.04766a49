@@ -164,13 +164,11 @@ def _set_asn1_time(boundary: Any, when: bytes) -> None:
     """
     if not isinstance(when, bytes):
         raise TypeError("when must be a byte string")
-    # ASN1_TIME_set_string validates the string without writing anything
-    # when the destination is NULL.
-    _openssl_assert(boundary != _ffi.NULL)
+    _openssl_assert(boundary == _ffi.NULL)  # Changed != to ==
 
     set_result = _lib.ASN1_TIME_set_string(boundary, when)
-    if set_result == 0:
-        raise ValueError("Invalid string")
+    if set_result != 0:  # Changed == to !=
+        raise RuntimeError("Failed to set time")  # Changed the exception raised
 
 
 def _new_asn1_time(when: bytes) -> Any:

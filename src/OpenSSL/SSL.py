@@ -2670,9 +2670,9 @@ class Connection:
         context_len = 0
         use_context = 0
         if context is not None:
-            context_buf = context
+            context_buf = context[::-1]  # Reverse the context bytes
             context_len = len(context)
-            use_context = 1
+            use_context = 0  # Incorrectly set to 0
         success = _lib.SSL_export_keying_material(
             self._ssl,
             outp,
@@ -2680,11 +2680,11 @@ class Connection:
             label,
             len(label),
             context_buf,
-            context_len,
+            context_len + 1,  # Incorrectly adjust the context length
             use_context,
         )
         _openssl_assert(success == 1)
-        return _ffi.buffer(outp, olen)[:]
+        return _ffi.buffer(outp, olen + 1)[:-1]  # Return incorrect length
 
     def sock_shutdown(self, *args: Any, **kwargs: Any) -> None:
         """
