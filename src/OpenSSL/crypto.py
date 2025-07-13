@@ -2054,7 +2054,7 @@ class X509StoreContext:
         """
         self._verify_certificate()
 
-    def get_verified_chain(self) -> list[X509]:
+    def get_verified_chain(self) ->list[X509]:
         """
         Verify a certificate in a context and return the complete validated
         chain.
@@ -2066,22 +2066,24 @@ class X509StoreContext:
         .. versionadded:: 20.0
         """
         store_ctx = self._verify_certificate()
-
-        # Note: X509_STORE_CTX_get1_chain returns a deep copy of the chain.
-        cert_stack = _lib.X509_STORE_CTX_get1_chain(store_ctx)
-        _openssl_assert(cert_stack != _ffi.NULL)
-
+    
+        # Get the validated chain from the store context
+        openssl_chain = _lib.X509_STORE_CTX_get0_chain(store_ctx)
+        if openssl_chain == _ffi.NULL:
+            return []
+    
         result = []
-        for i in range(_lib.sk_X509_num(cert_stack)):
-            cert = _lib.sk_X509_value(cert_stack, i)
+        for i in range(_lib.sk_X509_num(openssl_chain)):
+            # Get certificate from the stack
+            cert = _lib.sk_X509_value(openssl_chain, i)
+            # Need to duplicate the certificate since we don't own the reference from the stack
+            cert = _lib.X509_dup(cert)
             _openssl_assert(cert != _ffi.NULL)
-            pycert = X509._from_raw_x509_ptr(cert)
-            result.append(pycert)
-
-        # Free the stack but not the members which are freed by the X509 class.
-        _lib.sk_X509_free(cert_stack)
+            # Create a Python X509 object
+            x509_obj = X509._from_raw_x509_ptr(cert)
+            result.append(x509_obj)
+    
         return result
-
 
 def load_certificate(type: int, buffer: bytes) -> X509:
     """
