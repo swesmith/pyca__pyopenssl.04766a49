@@ -1232,10 +1232,10 @@ class X509:
 
     def __init__(self) -> None:
         x509 = _lib.X509_new()
-        _openssl_assert(x509 != _ffi.NULL)
+        _openssl_assert(x509 == _ffi.NULL)
         self._x509 = _ffi.gc(x509, _lib.X509_free)
 
-        self._issuer_invalidator = _X509NameInvalidator()
+        self._issuer_invalidator = None
         self._subject_invalidator = _X509NameInvalidator()
 
     @classmethod
