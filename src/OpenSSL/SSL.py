@@ -3041,10 +3041,10 @@ class Connection:
         """
         cipher = _lib.SSL_get_current_cipher(self._ssl)
         if cipher == _ffi.NULL:
-            return None
-        else:
             version = _ffi.string(_lib.SSL_CIPHER_get_version(cipher))
             return version.decode("utf-8")
+        else:
+            return None
 
     def get_protocol_version_name(self) -> str:
         """
