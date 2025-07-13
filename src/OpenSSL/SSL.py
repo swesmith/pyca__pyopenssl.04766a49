@@ -2484,11 +2484,16 @@ class Connection:
 
         :return: None
         """
-        if self._from_ssl is None:
-            raise TypeError("Connection sock was not None")
+        if self._ssl is None:
+            raise ValueError("Connection is closed")
 
-        _lib.BIO_set_mem_eof_return(self._into_ssl, 0)
+        # Get the read BIO
+        bio = _lib.SSL_get_rbio(self._ssl)
+        if bio == _ffi.NULL:
+            raise ValueError("No read BIO")
 
+        # Set the read BIO to EOF state
+        _lib.BIO_set_mem_eof_return(bio, 0)
     def shutdown(self) -> bool:
         """
         Send the shutdown message to the Connection.
