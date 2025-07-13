@@ -874,27 +874,65 @@ class X509Extension:
     }
 
     def _subjectAltNameString(self) -> str:
-        names = _ffi.cast(
-            "GENERAL_NAMES*", _lib.X509V3_EXT_d2i(self._extension)
-        )
-
-        names = _ffi.gc(names, _lib.GENERAL_NAMES_free)
+        """
+        Get a nice string representation of a subjectAltName extension.
+        This extracts the data from the extension and formats it according
+        to the type of alternative name.
+    
+        :return: A string representation of the extension
+        """
+        bio = _new_mem_buf()
+    
+        # Get the extension data
+        ext_data = _lib.X509_EXTENSION_get_data(self._extension)
+        # Convert to ASN1_OCTET_STRING
+        ostr = _ffi.cast("ASN1_OCTET_STRING *", ext_data)
+        # Get the data and length
+        data = _lib.ASN1_STRING_get0_data(ostr)
+        length = _lib.ASN1_STRING_length(ostr)
+    
+        # Create a new ASN1_VALUE from the data
+        p = _ffi.new("const unsigned char **", data)
+        general_names = _lib.d2i_GENERAL_NAMES(_ffi.NULL, p, length)
+    
+        if general_names == _ffi.NULL:
+            return "error parsing subject alternative name"
+    
+        general_names = _ffi.gc(general_names, _lib.GENERAL_NAMES_free)
+    
+        # Get the number of names
+        num_names = _lib.sk_GENERAL_NAME_num(general_names)
         parts = []
-        for i in range(_lib.sk_GENERAL_NAME_num(names)):
-            name = _lib.sk_GENERAL_NAME_value(names, i)
-            try:
-                label = self._prefixes[name.type]
-            except KeyError:
-                bio = _new_mem_buf()
-                _lib.GENERAL_NAME_print(bio, name)
-                parts.append(_bio_to_string(bio).decode("utf-8"))
+    
+        # Process each name
+        for i in range(num_names):
+            general_name = _lib.sk_GENERAL_NAME_value(general_names, i)
+        
+            # Get the type of the name
+            name_type = _lib.GENERAL_NAME_get0_type(general_name)
+            name_type = _lib.ASN1_INTEGER_get(name_type)
+        
+            # Handle different name types
+            if name_type in self._prefixes:
+                prefix = self._prefixes[name_type]
+            
+                # Get the data for this name
+                name_data = _lib.GENERAL_NAME_get0_value(general_name, _ffi.NULL)
+            
+                if name_type == _lib.GEN_DNS or name_type == _lib.GEN_URI or name_type == _lib.GEN_EMAIL:
+                    # These types are ASN1_IA5STRING
+                    ia5_str = _ffi.cast("ASN1_IA5STRING *", name_data)
+                    data_str = _ffi.string(_lib.ASN1_STRING_get0_data(ia5_str))
+                    data_str = data_str.decode("utf-8")
+                    parts.append(f"{prefix}:{data_str}")
+                else:
+                    # For other types, use a generic representation
+                    parts.append(f"{prefix}:<unsupported>")
             else:
-                value = _ffi.buffer(name.d.ia5.data, name.d.ia5.length)[
-                    :
-                ].decode("utf-8")
-                parts.append(label + ":" + value)
+                # For unknown types
+                parts.append(f"<unknown>")
+    
         return ", ".join(parts)
-
     def __str__(self) -> str:
         """
         :return: a nice text representation of the extension
