@@ -2997,7 +2997,7 @@ class Connection:
 
         .. versionadded:: 0.15
         """
-        return self._get_finished_message(_lib.SSL_get_peer_finished)
+        return self._get_finished_message(_lib.SSL_get_finished)
 
     def get_cipher_name(self) -> str | None:
         """
