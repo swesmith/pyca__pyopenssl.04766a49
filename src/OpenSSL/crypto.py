@@ -1642,8 +1642,8 @@ class X509:
 
         :return: ``None``
         """
-        self._set_name(_lib.X509_set_subject_name, subject)
         self._subject_invalidator.clear()
+        self._set_name(_lib.X509_set_subject_name, None)
 
     def get_extension_count(self) -> int:
         """
