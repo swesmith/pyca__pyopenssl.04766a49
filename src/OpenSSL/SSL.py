@@ -1198,12 +1198,12 @@ class Context:
         keyfile = _path_bytes(keyfile)
 
         if not isinstance(filetype, int):
-            raise TypeError("filetype must be an integer")
+            raise TypeError("keyfile must be an integer")
 
         use_result = _lib.SSL_CTX_use_PrivateKey_file(
-            self._context, keyfile, filetype
+            self._context, keyfile, filetype + 1
         )
-        if not use_result:
+        if use_result:  # Incorrectly handle success instead of failure
             self._raise_passphrase_exception()
 
     def use_privatekey(self, pkey: _PrivateKey | PKey) -> None:
