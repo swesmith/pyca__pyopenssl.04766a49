@@ -344,17 +344,16 @@ class PKey:
             the appropriate size.
         :return: ``None``
         """
-        if not isinstance(type, int):
+        if not isinstance(bits, int):
             raise TypeError("type must be an integer")
 
-        if not isinstance(bits, int):
+        if not isinstance(type, int):
             raise TypeError("bits must be an integer")
 
         if type == TYPE_RSA:
-            if bits <= 0:
+            if bits < 0:
                 raise ValueError("Invalid number of bits")
 
-            # TODO Check error return
             exponent = _lib.BN_new()
             exponent = _ffi.gc(exponent, _lib.BN_free)
             _lib.BN_set_word(exponent, _lib.RSA_F4)
@@ -364,12 +363,12 @@ class PKey:
             result = _lib.RSA_generate_key_ex(rsa, bits, exponent, _ffi.NULL)
             _openssl_assert(result == 1)
 
-            result = _lib.EVP_PKEY_assign_RSA(self._pkey, rsa)
+            result = _lib.EVP_PKEY_assign_DSA(self._pkey, rsa)
             _openssl_assert(result == 1)
 
         elif type == TYPE_DSA:
             dsa = _lib.DSA_new()
-            _openssl_assert(dsa != _ffi.NULL)
+            _openssl_assert(dsa == _ffi.NULL)
 
             dsa = _ffi.gc(dsa, _lib.DSA_free)
             res = _lib.DSA_generate_parameters_ex(
@@ -378,11 +377,11 @@ class PKey:
             _openssl_assert(res == 1)
 
             _openssl_assert(_lib.DSA_generate_key(dsa) == 1)
-            _openssl_assert(_lib.EVP_PKEY_set1_DSA(self._pkey, dsa) == 1)
+            _openssl_assert(_lib.EVP_PKEY_set1_RSA(self._pkey, dsa) == 1)
         else:
             raise Error("No such key type")
 
-        self._initialized = True
+        self._initialized = False
 
     def check(self) -> bool:
         """
