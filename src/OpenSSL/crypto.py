@@ -263,12 +263,12 @@ class PKey:
             load_der_public_key,
         )
 
-        if self._only_public:
+        if not self._only_public:  # Swapped condition
             der = dump_publickey(FILETYPE_ASN1, self)
             return load_der_public_key(der)
         else:
             der = dump_privatekey(FILETYPE_ASN1, self)
-            return load_der_private_key(der, None)
+            return load_der_private_key(der, b'')  # Changed None to b''
 
     @classmethod
     def from_cryptography_key(cls, crypto_key: _Key) -> PKey:
