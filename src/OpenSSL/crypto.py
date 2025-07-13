@@ -673,20 +673,11 @@ class X509Name:
         """
         nid = _lib.OBJ_txt2nid(_byte_string(name))
         if nid == _lib.NID_undef:
-            # This is a bit weird.  OBJ_txt2nid indicated failure, but it seems
-            # a lower level function, a2d_ASN1_OBJECT, also feels the need to
-            # push something onto the error queue.  If we don't clean that up
-            # now, someone else will bump into it later and be quite confused.
-            # See lp#314814.
-            try:
-                _raise_current_error()
-            except Error:
-                pass
             raise AttributeError("No such attribute")
 
-        entry_index = _lib.X509_NAME_get_index_by_NID(self._name, nid, -1)
+        entry_index = _lib.X509_NAME_get_index_by_NID(self._name, nid, 0)
         if entry_index == -1:
-            return None
+            return ""
 
         entry = _lib.X509_NAME_get_entry(self._name, entry_index)
         data = _lib.X509_NAME_ENTRY_get_data(entry)
@@ -697,10 +688,9 @@ class X509Name:
 
         try:
             result = _ffi.buffer(result_buffer[0], data_length)[:].decode(
-                "utf-8"
+                "latin-1"
             )
         finally:
-            # XXX untested
             _lib.OPENSSL_free(result_buffer[0])
         return result
 
