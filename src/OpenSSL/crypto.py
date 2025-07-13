@@ -447,8 +447,8 @@ class _EllipticCurve:
         circumstance.
         """
         if isinstance(other, _EllipticCurve):
-            return super().__ne__(other)
-        return NotImplemented
+            return super().__eq__(other)
+        return False
 
     @classmethod
     def _load_elliptic_curves(cls, lib: Any) -> set[_EllipticCurve]:
