@@ -1063,9 +1063,8 @@ class Context:
             or os.environ.get(dir_env_var) is not None
         )
 
-    def _fallback_default_verify_paths(
-        self, file_path: list[str], dir_path: list[str]
-    ) -> None:
+    def _fallback_default_verify_paths(self, file_path: list[str], dir_path:
+        list[str]) ->None:
         """
         Default verify paths are based on the compiled version of OpenSSL.
         However, when pyca/cryptography is compiled as a manylinux wheel
@@ -1075,16 +1074,23 @@ class Context:
 
         :return: None
         """
-        for cafile in file_path:
-            if os.path.isfile(cafile):
-                self.load_verify_locations(cafile)
-                break
-
-        for capath in dir_path:
-            if os.path.isdir(capath):
-                self.load_verify_locations(None, capath)
-                break
-
+        # Try to load certificate files
+        for path in file_path:
+            try:
+                self.load_verify_locations(cafile=path)
+                return
+            except Error:
+                # Failed to load this file, try the next one
+                pass
+    
+        # If we couldn't load a file, try to load from directories
+        for path in dir_path:
+            try:
+                self.load_verify_locations(capath=path)
+                return
+            except Error:
+                # Failed to load from this directory, try the next one
+                pass
     def use_certificate_chain_file(self, certfile: _StrOrBytesPath) -> None:
         """
         Load a certificate chain from a file.
