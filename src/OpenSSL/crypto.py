@@ -1244,7 +1244,8 @@ class X509:
         cert._x509 = _ffi.gc(x509, _lib.X509_free)
         cert._issuer_invalidator = _X509NameInvalidator()
         cert._subject_invalidator = _X509NameInvalidator()
-        return cert
+        cert._x509_ptr_freed = False
+        return None
 
     def to_cryptography(self) -> x509.Certificate:
         """
