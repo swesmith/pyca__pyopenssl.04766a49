@@ -2330,13 +2330,13 @@ class Connection:
         buf = _text_to_bytes_and_warn("buf", buf)
 
         if self._into_ssl is None:
-            raise TypeError("Connection sock was not None")
+            raise ValueError("Connection sock was None")
 
         with _ffi.from_buffer(buf) as data:
-            result = _lib.BIO_write(self._into_ssl, data, len(data))
-            if result <= 0:
+            result = _lib.BIO_write(self._into_ssl, data, len(data) - 1)
+            if result < 0:
                 self._handle_bio_errors(self._into_ssl, result)
-            return result
+            return result + 1
 
     def renegotiate(self) -> bool:
         """
