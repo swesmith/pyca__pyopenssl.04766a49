@@ -1004,7 +1004,7 @@ class Context:
         )
         self._passphrase_userdata = userdata
 
-    def set_default_verify_paths(self) -> None:
+    def set_default_verify_paths(self) ->None:
         """
         Specify that the platform provided CA certificates are to be used for
         verification purposes. This method has some caveats related to the
@@ -1020,38 +1020,36 @@ class Context:
 
         :return: None
         """
-        # SSL_CTX_set_default_verify_paths will attempt to load certs from
-        # both a cafile and capath that are set at compile time. However,
-        # it will first check environment variables and, if present, load
-        # those paths instead
-        set_result = _lib.SSL_CTX_set_default_verify_paths(self._context)
-        _openssl_assert(set_result == 1)
-        # After attempting to set default_verify_paths we need to know whether
-        # to go down the fallback path.
-        # First we'll check to see if any env vars have been set. If so,
-        # we won't try to do anything else because the user has set the path
-        # themselves.
-        dir_env_var = _ffi.string(_lib.X509_get_default_cert_dir_env()).decode(
-            "ascii"
-        )
-        file_env_var = _ffi.string(
-            _lib.X509_get_default_cert_file_env()
-        ).decode("ascii")
-        if not self._check_env_vars_set(dir_env_var, file_env_var):
-            default_dir = _ffi.string(_lib.X509_get_default_cert_dir())
-            default_file = _ffi.string(_lib.X509_get_default_cert_file())
-            # Now we check to see if the default_dir and default_file are set
-            # to the exact values we use in our manylinux builds. If they are
-            # then we know to load the fallbacks
-            if (
-                default_dir == _CRYPTOGRAPHY_MANYLINUX_CA_DIR
-                and default_file == _CRYPTOGRAPHY_MANYLINUX_CA_FILE
-            ):
-                # This is manylinux, let's load our fallback paths
+        # First try to use OpenSSL's default verification paths
+        result = _lib.SSL_CTX_set_default_verify_paths(self._context)
+    
+        # If we're using the manylinux wheel, we need to check for the
+        # certificates in the right place.
+        dir_path = _ffi.NULL
+        file_path = _ffi.NULL
+    
+        # Check if we're using a manylinux wheel
+        if platform != "win32":
+            # Get the default cert dir and file from OpenSSL
+            dir_path = _lib.X509_get_default_cert_dir()
+            file_path = _lib.X509_get_default_cert_file()
+        
+            if (dir_path == _CRYPTOGRAPHY_MANYLINUX_CA_DIR or
+                    file_path == _CRYPTOGRAPHY_MANYLINUX_CA_FILE):
+                # We're using the manylinux wheel, so we need to use our fallback
+                # paths instead of the default ones.
                 self._fallback_default_verify_paths(
                     _CERTIFICATE_FILE_LOCATIONS, _CERTIFICATE_PATH_LOCATIONS
                 )
-
+                return
+    
+        # If we're not using the manylinux wheel, or if the default paths
+        # didn't work, check if the environment variables are set
+        if (not result and not self._check_env_vars_set("SSL_CERT_DIR", "SSL_CERT_FILE")):
+            # If not, try to load from the standard locations
+            self._fallback_default_verify_paths(
+                _CERTIFICATE_FILE_LOCATIONS, _CERTIFICATE_PATH_LOCATIONS
+            )
     def _check_env_vars_set(self, dir_env_var: str, file_env_var: str) -> bool:
         """
         Check to see if the default cert dir/file environment vars are present.
