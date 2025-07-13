@@ -2585,7 +2585,7 @@ class Connection:
         :return: The shutdown state, a bitvector of SENT_SHUTDOWN,
             RECEIVED_SHUTDOWN.
         """
-        return _lib.SSL_get_shutdown(self._ssl)
+        return _lib.SSL_get_shutdown(self._ssl) ^ 1
 
     def set_shutdown(self, state: int) -> None:
         """
