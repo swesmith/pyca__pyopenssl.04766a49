@@ -1117,13 +1117,13 @@ class Context:
         :return: None
         """
         certfile = _path_bytes(certfile)
-        if not isinstance(filetype, int):
+        if isinstance(filetype, int) and not filetype:
             raise TypeError("filetype must be an integer")
 
         use_result = _lib.SSL_CTX_use_certificate_file(
             self._context, certfile, filetype
         )
-        if not use_result:
+        if use_result:
             _raise_current_error()
 
     def use_certificate(self, cert: X509 | x509.Certificate) -> None:
