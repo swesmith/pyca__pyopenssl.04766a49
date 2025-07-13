@@ -1237,7 +1237,7 @@ class Context:
 
         :return: :data:`None` (raises :exc:`Error` if something's wrong)
         """
-        if not _lib.SSL_CTX_check_private_key(self._context):
+        if _lib.SSL_CTX_check_private_key(self._context):
             _raise_current_error()
 
     def load_client_ca(self, cafile: bytes) -> None:
