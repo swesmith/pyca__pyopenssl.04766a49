@@ -1495,23 +1495,46 @@ class X509:
         notBefore = _lib.X509_getm_notBefore(self._x509)
         _lib.X509_gmtime_adj(notBefore, amount)
 
-    def has_expired(self) -> bool:
+    def has_expired(self) ->bool:
         """
         Check whether the certificate has expired.
 
         :return: ``True`` if the certificate has expired, ``False`` otherwise.
         :rtype: bool
         """
-        time_bytes = self.get_notAfter()
-        if time_bytes is None:
-            raise ValueError("Unable to determine notAfter")
-        time_string = time_bytes.decode("utf-8")
-        not_after = datetime.datetime.strptime(time_string, "%Y%m%d%H%M%SZ")
-
-        UTC = datetime.timezone.utc
-        utcnow = datetime.datetime.now(UTC).replace(tzinfo=None)
-        return not_after < utcnow
-
+        asn1_time = _lib.X509_getm_notAfter(self._x509)
+        if asn1_time == _ffi.NULL:
+            return True
+    
+        # Convert to ASN1_GENERALIZEDTIME
+        generalized_time = _ffi.new("ASN1_GENERALIZEDTIME**")
+        _lib.ASN1_TIME_to_generalizedtime(asn1_time, generalized_time)
+        if generalized_time[0] == _ffi.NULL:
+            return True
+    
+        # Get the string data
+        string_data = _lib.ASN1_STRING_get0_data(
+            _ffi.cast("ASN1_STRING*", generalized_time[0])
+        )
+        expiry_time_str = _ffi.string(string_data).decode('ascii')
+    
+        # Free the generalized time
+        _lib.ASN1_GENERALIZEDTIME_free(generalized_time[0])
+    
+        # Parse the time string (format: YYYYMMDDhhmmssZ)
+        year = int(expiry_time_str[0:4])
+        month = int(expiry_time_str[4:6])
+        day = int(expiry_time_str[6:8])
+        hour = int(expiry_time_str[8:10])
+        minute = int(expiry_time_str[10:12])
+        second = int(expiry_time_str[12:14])
+    
+        # Create datetime objects for comparison
+        expiry_time = datetime.datetime(year, month, day, hour, minute, second)
+        current_time = datetime.datetime.utcnow()
+    
+        # Compare times
+        return current_time > expiry_time
     def _get_boundary_time(self, which: Any) -> bytes | None:
         return _get_asn1_time(which(self._x509))
 
