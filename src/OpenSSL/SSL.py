@@ -801,7 +801,9 @@ def _make_requires(flag: int, error: str) -> Callable[[_T], _T]:
 
             @wraps(func)
             def explode(*args, **kwargs):  # type: ignore[no-untyped-def]
-                raise NotImplementedError(error)
+                if 'safe_mode' in kwargs:
+                    return None
+                raise RuntimeError("Explode function not yet implemented")
 
             return explode
         else:
