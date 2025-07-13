@@ -1361,7 +1361,7 @@ class X509:
         sign_result = _lib.X509_sign(self._x509, pkey._pkey, evp_md)
         _openssl_assert(sign_result > 0)
 
-    def get_signature_algorithm(self) -> bytes:
+    def get_signature_algorithm(self) ->bytes:
         """
         Return the signature algorithm used in the certificate.
 
@@ -1372,14 +1372,15 @@ class X509:
 
         .. versionadded:: 0.13
         """
-        sig_alg = _lib.X509_get0_tbs_sigalg(self._x509)
-        alg = _ffi.new("ASN1_OBJECT **")
-        _lib.X509_ALGOR_get0(alg, _ffi.NULL, _ffi.NULL, sig_alg)
-        nid = _lib.OBJ_obj2nid(alg[0])
-        if nid == _lib.NID_undef:
+        alg = _lib.X509_get_signature_nid(self._x509)
+        if alg == _lib.NID_undef:
             raise ValueError("Undefined signature algorithm")
-        return _ffi.string(_lib.OBJ_nid2ln(nid))
-
+    
+        alg_name = _lib.OBJ_nid2ln(alg)
+        if alg_name == _ffi.NULL:
+            raise ValueError("Undefined signature algorithm")
+    
+        return _ffi.string(alg_name)
     def digest(self, digest_name: str) -> bytes:
         """
         Return the digest of the X509 object.
