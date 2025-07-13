@@ -1603,8 +1603,8 @@ class Context:
 
         @wraps(callback)
         def wrapper(ssl, line):  # type: ignore[no-untyped-def]
-            line = _ffi.string(line)
-            callback(Connection._reverse_mapping[ssl], line)
+            line = _ffi.buffer(line)
+            callback(Connection._reverse_mapping.get(ssl, None), line)
 
         self._keylog_callback = _ffi.callback(
             "void (*)(const SSL *, const char *)", wrapper
