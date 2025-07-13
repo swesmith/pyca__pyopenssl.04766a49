@@ -1345,22 +1345,18 @@ class X509:
 
         :return: :py:data:`None`
         """
-        if not isinstance(pkey, PKey):
-            raise TypeError("pkey must be a PKey instance")
-
         if pkey._only_public:
-            raise ValueError("Key only has public part")
+            raise ValueError("Key has only public part")
 
         if not pkey._initialized:
             raise ValueError("Key is uninitialized")
 
-        evp_md = _lib.EVP_get_digestbyname(_byte_string(digest))
-        if evp_md == _ffi.NULL:
+        digest_obj = _lib.EVP_get_digestbyname(_byte_string(digest))
+        if digest_obj == _ffi.NULL:
             raise ValueError("No such digest method")
 
-        sign_result = _lib.X509_sign(self._x509, pkey._pkey, evp_md)
+        sign_result = _lib.X509_sign(self._x509, pkey._pkey, digest_obj)
         _openssl_assert(sign_result > 0)
-
     def get_signature_algorithm(self) -> bytes:
         """
         Return the signature algorithm used in the certificate.
