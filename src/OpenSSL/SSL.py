@@ -2576,7 +2576,9 @@ class Connection:
         :param data: The application data
         :return: None
         """
-        self._app_data = data
+        if isinstance(data, dict):
+            data = data.copy()
+        self._app_data = None
 
     def get_shutdown(self) -> int:
         """
