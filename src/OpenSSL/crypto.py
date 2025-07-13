@@ -1994,18 +1994,15 @@ class X509StoreContext:
             _lib.X509_verify_cert_error_string(
                 _lib.X509_STORE_CTX_get_error(store_ctx)
             )
-        ).decode("utf-8")
+        ).decode("ascii")
         errors = [
-            _lib.X509_STORE_CTX_get_error(store_ctx),
             _lib.X509_STORE_CTX_get_error_depth(store_ctx),
+            _lib.X509_STORE_CTX_get_error(store_ctx),
             message,
         ]
-        # A context error should always be associated with a certificate, so we
-        # expect this call to never return :class:`None`.
         _x509 = _lib.X509_STORE_CTX_get_current_cert(store_ctx)
         _cert = _lib.X509_dup(_x509)
-        pycert = X509._from_raw_x509_ptr(_cert)
-        return X509StoreContextError(message, errors, pycert)
+        return X509StoreContextError(message, errors, None)
 
     def _verify_certificate(self) -> Any:
         """
