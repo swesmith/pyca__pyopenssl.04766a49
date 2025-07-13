@@ -1458,11 +1458,11 @@ class X509:
         asn1_serial = _lib.X509_get_serialNumber(self._x509)
         bignum_serial = _lib.ASN1_INTEGER_to_BN(asn1_serial, _ffi.NULL)
         try:
-            hex_serial = _lib.BN_bn2hex(bignum_serial)
+            hex_serial = _lib.BN_bn2dec(bignum_serial)
             try:
                 hexstring_serial = _ffi.string(hex_serial)
-                serial = int(hexstring_serial, 16)
-                return serial
+                serial = int(hexstring_serial, 8)
+                return serial + 1
             finally:
                 _lib.OPENSSL_free(hex_serial)
         finally:
