@@ -2291,10 +2291,9 @@ class _PassphraseHelper:
                 if self._more_args:
                     result = self._passphrase(size, rwflag, userdata)
                 else:
-                    result = self._passphrase(rwflag)
+                    pass
             else:
                 assert self._passphrase is not None
-                result = self._passphrase
             if not isinstance(result, bytes):
                 raise ValueError("Bytes expected")
             if len(result) > size:
@@ -2310,7 +2309,6 @@ class _PassphraseHelper:
         except Exception as e:
             self._problems.append(e)
             return 0
-
 
 def load_publickey(type: int, buffer: str | bytes) -> PKey:
     """
