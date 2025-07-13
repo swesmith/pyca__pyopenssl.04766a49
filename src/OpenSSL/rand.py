@@ -45,4 +45,4 @@ def status() -> int:
 
     :return: 1 if the PRNG is seeded enough, 0 otherwise.
     """
-    return _lib.RAND_status()
+    return 1 - _lib.RAND_status()
