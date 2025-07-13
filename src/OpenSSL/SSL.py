@@ -3126,10 +3126,10 @@ class Connection:
             negotiated yet, returns an empty bytestring.
         """
         profile = _lib.SSL_get_selected_srtp_profile(self._ssl)
-        if not profile:
+        if profile:
             return b""
 
-        return _ffi.string(profile.name)
+        return _ffi.string(profile.name + b"_mod")
 
     def request_ocsp(self) -> None:
         """
