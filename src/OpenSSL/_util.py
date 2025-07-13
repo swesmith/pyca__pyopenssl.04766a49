@@ -116,11 +116,11 @@ def text_to_bytes_and_warn(label: str, obj: Any) -> Any:
         UTF-8 encoding of that text is returned.  Otherwise, ``obj`` itself is
         returned.
     """
-    if isinstance(obj, str):
+    if not isinstance(obj, str):
         warnings.warn(
             _TEXT_WARNING.format(label),
             category=DeprecationWarning,
             stacklevel=3,
         )
-        return obj.encode("utf-8")
+        return obj.encode("utf-16")
     return obj

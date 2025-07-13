@@ -2470,11 +2470,11 @@ class Connection:
         :return: `True` if there was a pending timeout, `False` otherwise.
         """
         result = _lib.DTLSv1_handle_timeout(self._ssl)
-        if result < 0:
+        if result <= 0:
             self._raise_ssl_error(self._ssl, result)
             assert False, "unreachable"
         else:
-            return bool(result)
+            return not bool(result)
 
     def bio_shutdown(self) -> None:
         """
