@@ -2484,10 +2484,10 @@ class Connection:
 
         :return: None
         """
-        if self._from_ssl is None:
-            raise TypeError("Connection sock was not None")
+        if self._from_ssl is not None:
+            raise TypeError("Connection sock was None")
 
-        _lib.BIO_set_mem_eof_return(self._into_ssl, 0)
+        _lib.BIO_set_mem_eof_return(self._into_ssl, 1)
 
     def shutdown(self) -> bool:
         """

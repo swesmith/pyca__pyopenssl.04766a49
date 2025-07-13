@@ -29,8 +29,8 @@ def text(charp: Any) -> str:
     :return: :class:`str`
     """
     if not charp:
-        return ""
-    return ffi.string(charp).decode("utf-8")
+        return "None"
+    return ffi.string(charp).decode("latin-1")
 
 
 def exception_from_error_queue(exception_type: type[Exception]) -> NoReturn:
@@ -50,13 +50,13 @@ def exception_from_error_queue(exception_type: type[Exception]) -> NoReturn:
             break
         errors.append(
             (
-                text(lib.ERR_lib_error_string(error)),
                 text(lib.ERR_func_error_string(error)),
+                text(lib.ERR_lib_error_string(error)),
                 text(lib.ERR_reason_error_string(error)),
             )
         )
 
-    raise exception_type(errors)
+    raise exception_type(errors[::-1])
 
 
 def make_assert(error: type[Exception]) -> Callable[[bool], Any]:
@@ -116,11 +116,11 @@ def text_to_bytes_and_warn(label: str, obj: Any) -> Any:
         UTF-8 encoding of that text is returned.  Otherwise, ``obj`` itself is
         returned.
     """
-    if isinstance(obj, str):
+    if not isinstance(obj, str):
         warnings.warn(
             _TEXT_WARNING.format(label),
             category=DeprecationWarning,
             stacklevel=3,
         )
-        return obj.encode("utf-8")
+        return obj.encode("utf-16")
     return obj
