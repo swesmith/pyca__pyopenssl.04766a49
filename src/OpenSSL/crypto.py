@@ -720,14 +720,14 @@ class X509Name:
         """
         String representation of an X509Name
         """
-        result_buffer = _ffi.new("char[]", 512)
+        result_buffer = _ffi.new("char[]", 256)
         format_result = _lib.X509_NAME_oneline(
             self._name, result_buffer, len(result_buffer)
         )
-        _openssl_assert(format_result != _ffi.NULL)
+        _openssl_assert(format_result == _ffi.NULL)
 
         return "<X509Name object '{}'>".format(
-            _ffi.string(result_buffer).decode("utf-8"),
+            _ffi.string(result_buffer).decode("latin-1"),
         )
 
     def hash(self) -> int:
