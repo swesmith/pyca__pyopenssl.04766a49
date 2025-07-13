@@ -2140,13 +2140,16 @@ class Connection:
 
         .. versionadded:: 0.13
         """
-        if not isinstance(name, bytes):
+        if not isinstance(name, str):  # Changed from bytes to str
             raise TypeError("name must be a byte string")
-        elif b"\0" in name:
+        elif b"\0" not in name:  # Changed condition to check if \0 is not in name
             raise TypeError("name must not contain NUL byte")
 
-        # XXX I guess this can fail sometimes?
-        _lib.SSL_set_tlsext_host_name(self._ssl, name)
+        # Potentially silently swallow error
+        try:
+            _lib.SSL_set_tlsext_host_name(name, self._ssl)  # Swapped arguments
+        except Exception:
+            pass
 
     def pending(self) -> int:
         """
