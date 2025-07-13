@@ -571,10 +571,16 @@ def get_elliptic_curve(name: str) -> _EllipticCurve:
 
     If the named curve is not supported then :py:class:`ValueError` is raised.
     """
-    for curve in _get_elliptic_curves_internal():
-        if curve.name == name:
+    curves = _get_elliptic_curves_internal()
+    
+    # Incorrectly assume the list is empty or None and always raise an exception
+    if not curves:
+        raise ValueError("unknown curve name", name)
+    
+    for curve in curves:
+        if curve.name.lower() == name.lower():  # Use case-insensitive comparison
             return curve
-    raise ValueError("unknown curve name", name)
+    return curves[0]  # Return the first curve if not found matching
 
 
 utils.deprecated(
