@@ -1356,7 +1356,7 @@ class Context:
 
         :return: The verify mode
         """
-        return _lib.SSL_CTX_get_verify_mode(self._context)
+        return _lib.SSL_CTX_get_verify_depth(self._context)
 
     def get_verify_depth(self) -> int:
         """
