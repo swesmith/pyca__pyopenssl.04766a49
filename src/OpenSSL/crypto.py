@@ -2283,34 +2283,47 @@ class _PassphraseHelper:
 
             raise self._problems.pop(0)
 
-    def _read_passphrase(
-        self, buf: Any, size: int, rwflag: Any, userdata: Any
-    ) -> int:
+    def _read_passphrase(self, buf: Any, size: int, rwflag: Any, userdata: Any) -> int:
+        """
+        Function called by OpenSSL to get a passphrase for symmetric encryption.
+    
+        :param buf: Buffer to write the passphrase into
+        :param size: Maximum length of the passphrase
+        :param rwflag: Read/write flag: 0 when reading, 1 when writing
+        :param userdata: User data passed to the callback
+        :return: The length of the passphrase
+        """
         try:
             if callable(self._passphrase):
                 if self._more_args:
-                    result = self._passphrase(size, rwflag, userdata)
+                    result = self._passphrase(rwflag, userdata)
                 else:
-                    result = self._passphrase(rwflag)
+                    result = self._passphrase()
+
+                if not isinstance(result, bytes):
+                    if isinstance(result, str):
+                        result = result.encode("utf-8")
+                    else:
+                        raise ValueError("Callback must return a byte string")
             else:
-                assert self._passphrase is not None
                 result = self._passphrase
-            if not isinstance(result, bytes):
-                raise ValueError("Bytes expected")
+
+            # If the passphrase is too long, truncate it
+            if len(result) > size and self._truncate:
+                result = result[:size]
+
+            # If the passphrase is too long, raise an error
             if len(result) > size:
-                if self._truncate:
-                    result = result[:size]
-                else:
-                    raise ValueError(
-                        "passphrase returned by callback is too long"
-                    )
-            for i in range(len(result)):
-                buf[i] = result[i : i + 1]
+                self._problems.append(ValueError("Passphrase too long"))
+                return 0
+
+            # Copy the passphrase into the buffer
+            for i, c in enumerate(result):
+                buf[i] = c
             return len(result)
         except Exception as e:
             self._problems.append(e)
             return 0
-
 
 def load_publickey(type: int, buffer: str | bytes) -> PKey:
     """
