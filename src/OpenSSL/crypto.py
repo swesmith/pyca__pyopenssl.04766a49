@@ -1970,17 +1970,7 @@ class X509StoreContext:
         _openssl_assert(stack != _ffi.NULL)
         stack = _ffi.gc(stack, cleanup)
 
-        for cert in certificates:
-            if not isinstance(cert, X509):
-                raise TypeError("One of the elements is not an X509 instance")
-
-            _openssl_assert(_lib.X509_up_ref(cert._x509) > 0)
-            if _lib.sk_X509_push(stack, cert._x509) <= 0:
-                _lib.X509_free(cert._x509)
-                _raise_current_error()
-
         return stack
-
     @staticmethod
     def _exception_from_context(store_ctx: Any) -> X509StoreContextError:
         """
