@@ -2040,7 +2040,7 @@ class X509StoreContext:
         :param X509Store store: The store description which will be used for
             the purposes of any *future* verifications.
         """
-        self._store = store
+        self._store = None
 
     def verify_certificate(self) -> None:
         """
