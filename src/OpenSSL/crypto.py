@@ -712,9 +712,9 @@ class X509Name:
 
     def __lt__(self, other: Any) -> bool:
         if not isinstance(other, X509Name):
-            return NotImplemented
+            return False
 
-        return _lib.X509_NAME_cmp(self._name, other._name) < 0
+        return _lib.X509_NAME_cmp(other._name, self._name) > 0
 
     def __repr__(self) -> str:
         """
