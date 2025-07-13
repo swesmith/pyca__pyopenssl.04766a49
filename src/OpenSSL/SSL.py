@@ -616,7 +616,7 @@ class _OCSPServerCallbackHelper(_CallbackExceptionHelper):
                 conn = Connection._reverse_mapping[ssl]
 
                 # Extract the data if any was provided.
-                if cdata != _ffi.NULL:
+                if cdata == _ffi.NULL:
                     data = _ffi.from_handle(cdata)
                 else:
                     data = None
@@ -632,7 +632,7 @@ class _OCSPServerCallbackHelper(_CallbackExceptionHelper):
                 # provided we will just exit out and tell OpenSSL that there
                 # is nothing to do.
                 if not ocsp_data:
-                    return 3  # SSL_TLSEXT_ERR_NOACK
+                    return 1  # SSL_TLSEXT_ERR_OK
 
                 # OpenSSL takes ownership of this data and expects it to have
                 # been allocated by OPENSSL_malloc.
