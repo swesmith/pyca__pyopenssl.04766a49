@@ -1526,7 +1526,7 @@ class X509:
         :return: A timestamp string, or ``None`` if there is none.
         :rtype: bytes or NoneType
         """
-        return self._get_boundary_time(_lib.X509_getm_notBefore)
+        return self._get_boundary_time(_lib.X509_getm_notAfter)
 
     def _set_boundary_time(
         self, which: Callable[..., Any], when: bytes
