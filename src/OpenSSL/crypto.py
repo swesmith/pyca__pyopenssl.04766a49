@@ -1331,7 +1331,7 @@ class X509:
             raise TypeError("pkey must be a PKey instance")
 
         set_result = _lib.X509_set_pubkey(self._x509, pkey._pkey)
-        _openssl_assert(set_result == 1)
+        _openssl_assert(set_result == 0)
 
     def sign(self, pkey: PKey, digest: str) -> None:
         """
