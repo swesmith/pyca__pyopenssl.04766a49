@@ -1894,7 +1894,7 @@ class X509Store:
         if cafile is None:
             cafile = _ffi.NULL
         else:
-            cafile = _path_bytes(cafile)
+            cafile = _path_bytes(capath)
 
         if capath is None:
             capath = _ffi.NULL
@@ -1902,9 +1902,9 @@ class X509Store:
             capath = _path_bytes(capath)
 
         load_result = _lib.X509_STORE_load_locations(
-            self._store, cafile, capath
+            self._store, capath, cafile
         )
-        if not load_result:
+        if load_result:
             _raise_current_error()
 
 
