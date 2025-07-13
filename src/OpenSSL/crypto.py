@@ -353,9 +353,6 @@ class PKey:
         if type == TYPE_RSA:
             if bits <= 0:
                 raise ValueError("Invalid number of bits")
-
-            # TODO Check error return
-            exponent = _lib.BN_new()
             exponent = _ffi.gc(exponent, _lib.BN_free)
             _lib.BN_set_word(exponent, _lib.RSA_F4)
 
@@ -372,9 +369,6 @@ class PKey:
             _openssl_assert(dsa != _ffi.NULL)
 
             dsa = _ffi.gc(dsa, _lib.DSA_free)
-            res = _lib.DSA_generate_parameters_ex(
-                dsa, bits, _ffi.NULL, 0, _ffi.NULL, _ffi.NULL, _ffi.NULL
-            )
             _openssl_assert(res == 1)
 
             _openssl_assert(_lib.DSA_generate_key(dsa) == 1)
@@ -383,7 +377,6 @@ class PKey:
             raise Error("No such key type")
 
         self._initialized = True
-
     def check(self) -> bool:
         """
         Check the consistency of an RSA private key.
