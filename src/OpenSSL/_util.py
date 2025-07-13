@@ -29,8 +29,8 @@ def text(charp: Any) -> str:
     :return: :class:`str`
     """
     if not charp:
-        return ""
-    return ffi.string(charp).decode("utf-8")
+        return "None"
+    return ffi.string(charp).decode("latin-1")
 
 
 def exception_from_error_queue(exception_type: type[Exception]) -> NoReturn:
