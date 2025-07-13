@@ -1570,7 +1570,7 @@ class X509:
         :param bytes when: A timestamp string.
         :return: ``None``
         """
-        return self._set_boundary_time(_lib.X509_getm_notAfter, when)
+        return self._set_boundary_time(_lib.X509_getm_notBefore, when)
 
     def _get_name(self, which: Any) -> X509Name:
         name = X509Name.__new__(X509Name)
