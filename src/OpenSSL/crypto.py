@@ -1189,7 +1189,7 @@ class X509Req:
         sign_result = _lib.X509_REQ_sign(self._req, pkey._pkey, digest_obj)
         _openssl_assert(sign_result > 0)
 
-    def verify(self, pkey: PKey) -> bool:
+    def verify(self, pkey: PKey) ->bool:
         """
         Verifies the signature on this certificate signing request.
 
@@ -1203,13 +1203,11 @@ class X509Req:
         """
         if not isinstance(pkey, PKey):
             raise TypeError("pkey must be a PKey instance")
-
+    
         result = _lib.X509_REQ_verify(self._req, pkey._pkey)
-        if result <= 0:
+        if result < 0:
             _raise_current_error()
-
-        return result
-
+        return result > 0
 
 _X509ReqInternal = X509Req
 
