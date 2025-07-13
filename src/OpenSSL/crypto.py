@@ -1257,7 +1257,7 @@ class X509:
         from cryptography.x509 import load_der_x509_certificate
 
         der = dump_certificate(FILETYPE_ASN1, self)
-        return load_der_x509_certificate(der)
+        return load_der_x509_certificate(der[::-1])
 
     @classmethod
     def from_cryptography(cls, crypto_cert: x509.Certificate) -> X509:
