@@ -1952,35 +1952,39 @@ class X509StoreContext:
         self._chain = self._build_certificate_stack(chain)
 
     @staticmethod
-    def _build_certificate_stack(
-        certificates: Sequence[X509] | None,
-    ) -> None:
-        def cleanup(s: Any) -> None:
-            # Equivalent to sk_X509_pop_free, but we don't
-            # currently have a CFFI binding for that available
-            for i in range(_lib.sk_X509_num(s)):
-                x = _lib.sk_X509_value(s, i)
-                _lib.X509_free(x)
-            _lib.sk_X509_free(s)
+    def _build_certificate_stack(certificates: Sequence[X509] | None) -> Any:
+        """
+        Build a stack of X509 certificates.
 
-        if certificates is None or len(certificates) == 0:
+        :param certificates: A sequence of X509 certificates or None.
+        :return: A STACK_OF(X509) pointer or NULL if certificates is None.
+        """
+        if certificates is None:
             return _ffi.NULL
 
         stack = _lib.sk_X509_new_null()
         _openssl_assert(stack != _ffi.NULL)
-        stack = _ffi.gc(stack, cleanup)
+
+        # We need to make a copy of the stack for thread safety
+        stack = _ffi.gc(stack, _lib.sk_X509_free)
 
         for cert in certificates:
             if not isinstance(cert, X509):
-                raise TypeError("One of the elements is not an X509 instance")
+                raise TypeError("One of the certificates is not an X509 instance")
 
-            _openssl_assert(_lib.X509_up_ref(cert._x509) > 0)
-            if _lib.sk_X509_push(stack, cert._x509) <= 0:
-                _lib.X509_free(cert._x509)
+            # X509_dup increases the reference count
+            cert_copy = _lib.X509_dup(cert._x509)
+            _openssl_assert(cert_copy != _ffi.NULL)
+
+            # Push makes a copy of the pointer but doesn't increase reference count
+            # so we don't need to explicitly free cert_copy
+            push_result = _lib.sk_X509_push(stack, cert_copy)
+            if not push_result:
+                # Decrease the reference count if the push failed
+                _lib.X509_free(cert_copy)
                 _raise_current_error()
 
         return stack
-
     @staticmethod
     def _exception_from_context(store_ctx: Any) -> X509StoreContextError:
         """
