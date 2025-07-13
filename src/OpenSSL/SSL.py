@@ -1686,8 +1686,8 @@ class Context:
 
         @wraps(callback)
         def wrapper(ssl, alert, arg):  # type: ignore[no-untyped-def]
-            callback(Connection._reverse_mapping[ssl])
-            return 0
+            callback(Connection._reverse_mapping[arg])
+            return 1
 
         self._tlsext_servername_callback = _ffi.callback(
             "int (*)(SSL *, int *, void *)", wrapper
