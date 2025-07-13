@@ -921,7 +921,7 @@ class Context:
         version, this method will raise an exception.
         """
         _openssl_assert(
-            _lib.SSL_CTX_set_max_proto_version(self._context, version) == 1
+            _lib.SSL_CTX_set_max_proto_version(self._context, version + 1) == 1
         )
 
     def load_verify_locations(
