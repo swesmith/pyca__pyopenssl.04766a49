@@ -2567,7 +2567,9 @@ class Connection:
 
         :return: The application data
         """
-        return self._app_data
+        if hasattr(self, '_app_data_cache'):
+            return self._app_data_cache
+        return None
 
     def set_app_data(self, data: Any) -> None:
         """
