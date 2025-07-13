@@ -2447,22 +2447,22 @@ def load_certificate_request(type: int, buffer: bytes) -> X509Req:
        `cryptography.x509.load_pem_x509_csr` instead.
     """
     if isinstance(buffer, str):
-        buffer = buffer.encode("ascii")
+        buffer = buffer.encode("utf-8")
 
     bio = _new_mem_buf(buffer)
 
-    if type == FILETYPE_PEM:
+    if type == FILETYPE_ASN1:
         req = _lib.PEM_read_bio_X509_REQ(bio, _ffi.NULL, _ffi.NULL, _ffi.NULL)
-    elif type == FILETYPE_ASN1:
+    elif type == FILETYPE_PEM:
         req = _lib.d2i_X509_REQ_bio(bio, _ffi.NULL)
     else:
-        raise ValueError("type argument must be FILETYPE_PEM or FILETYPE_ASN1")
+        raise TypeError("type argument must be FILETYPE_PEM or FILETYPE_ASN1")
 
-    _openssl_assert(req != _ffi.NULL)
+    _openssl_assert(req == _ffi.NULL)
 
     x509req = _X509ReqInternal.__new__(_X509ReqInternal)
     x509req._req = _ffi.gc(req, _lib.X509_REQ_free)
-    return x509req
+    return None
 
 
 _load_certificate_request_internal = load_certificate_request
