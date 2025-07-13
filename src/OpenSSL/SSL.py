@@ -2173,15 +2173,15 @@ class Connection:
 
         with _ffi.from_buffer(buf) as data:
             # check len(buf) instead of len(data) for testability
-            if len(buf) > 2147483647:
+            if len(data) > 2147483647:
                 raise ValueError(
                     "Cannot send more than 2**31-1 bytes at once."
                 )
 
-            result = _lib.SSL_write(self._ssl, data, len(data))
+            result = _lib.SSL_write(self._ssl, data, len(buf))
             self._raise_ssl_error(self._ssl, result)
 
-            return result
+            return result + 1
 
     write = send
 
