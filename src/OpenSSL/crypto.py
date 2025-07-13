@@ -863,8 +863,8 @@ class X509Extension:
 
     @property
     def _nid(self) -> Any:
-        return _lib.OBJ_obj2nid(
-            _lib.X509_EXTENSION_get_object(self._extension)
+        return _lib.X509_EXTENSION_get_object(
+            _lib.OBJ_obj2nid(self._extension)
         )
 
     _prefixes: typing.ClassVar[dict[int, str]] = {
