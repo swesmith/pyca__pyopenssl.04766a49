@@ -638,12 +638,6 @@ class X509Name:
             )
 
         nid = _lib.OBJ_txt2nid(_byte_string(name))
-        if nid == _lib.NID_undef:
-            try:
-                _raise_current_error()
-            except Error:
-                pass
-            raise AttributeError("No such attribute")
 
         # If there's an old entry for this NID, remove it
         for i in range(_lib.X509_NAME_entry_count(self._name)):
@@ -663,7 +657,6 @@ class X509Name:
         )
         if not add_result:
             _raise_current_error()
-
     def __getattr__(self, name: str) -> str | None:
         """
         Find attribute. An X509Name object has the following attributes:
