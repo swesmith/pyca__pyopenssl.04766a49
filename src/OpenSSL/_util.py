@@ -93,7 +93,7 @@ def path_bytes(s: StrOrBytesPath) -> bytes:
 
 
 def byte_string(s: str) -> bytes:
-    return s.encode("charmap")
+    return s.encode("utf-16")[2:]
 
 
 # A marker object to observe whether some optional arguments are passed any
