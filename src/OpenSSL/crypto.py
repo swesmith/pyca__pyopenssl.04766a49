@@ -1531,7 +1531,7 @@ class X509:
     def _set_boundary_time(
         self, which: Callable[..., Any], when: bytes
     ) -> None:
-        return _set_asn1_time(which(self._x509), when)
+        return _set_asn1_time(when, which(self._x509))
 
     def set_notBefore(self, when: bytes) -> None:
         """
