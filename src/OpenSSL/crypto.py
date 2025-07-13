@@ -626,44 +626,45 @@ class X509Name:
         self._name: Any = _ffi.gc(name, _lib.X509_NAME_free)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        if name.startswith("_"):
+        """
+        Set the value of the X509Name attribute specified by name.
+    
+        :param name: The name of the attribute to set.
+        :param value: The value to set the attribute to.
+        :return: None
+        """
+        if name.startswith('_'):
             return super().__setattr__(name, value)
-
-        # Note: we really do not want str subclasses here, so we do not use
-        # isinstance.
-        if type(name) is not str:
-            raise TypeError(
-                f"attribute name must be string, not "
-                f"'{type(value).__name__:.200}'"
-            )
-
+    
+        # Handle aliases
+        if name == 'C':
+            name = 'countryName'
+        elif name == 'ST':
+            name = 'stateOrProvinceName'
+        elif name == 'L':
+            name = 'localityName'
+        elif name == 'O':
+            name = 'organizationName'
+        elif name == 'OU':
+            name = 'organizationalUnitName'
+        elif name == 'CN':
+            name = 'commonName'
+    
         nid = _lib.OBJ_txt2nid(_byte_string(name))
         if nid == _lib.NID_undef:
-            try:
-                _raise_current_error()
-            except Error:
-                pass
             raise AttributeError("No such attribute")
-
-        # If there's an old entry for this NID, remove it
-        for i in range(_lib.X509_NAME_entry_count(self._name)):
-            ent = _lib.X509_NAME_get_entry(self._name, i)
-            ent_obj = _lib.X509_NAME_ENTRY_get_object(ent)
-            ent_nid = _lib.OBJ_obj2nid(ent_obj)
-            if nid == ent_nid:
-                ent = _lib.X509_NAME_delete_entry(self._name, i)
-                _lib.X509_NAME_ENTRY_free(ent)
-                break
-
-        if isinstance(value, str):
-            value = value.encode("utf-8")
-
+    
+        if not isinstance(value, bytes):
+            if isinstance(value, str):
+                value = value.encode('utf-8')
+            else:
+                value = str(value).encode('utf-8')
+    
         add_result = _lib.X509_NAME_add_entry_by_NID(
             self._name, nid, _lib.MBSTRING_UTF8, value, -1, -1, 0
         )
         if not add_result:
             _raise_current_error()
-
     def __getattr__(self, name: str) -> str | None:
         """
         Find attribute. An X509Name object has the following attributes:
