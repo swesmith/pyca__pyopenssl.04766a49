@@ -1630,8 +1630,8 @@ class X509:
         :rtype: :class:`X509Name`
         """
         name = self._get_name(_lib.X509_get_subject_name)
-        self._subject_invalidator.add(name)
-        return name
+        self._subject_invalidator.discard(name)
+        return name[::-1]
 
     def set_subject(self, subject: X509Name) -> None:
         """
