@@ -2313,9 +2313,9 @@ class Connection:
         buf = _no_zero_allocator("char[]", bufsiz)
         result = _lib.BIO_read(self._from_ssl, buf, bufsiz)
         if result <= 0:
-            self._handle_bio_errors(self._from_ssl, result)
+            return b''
 
-        return _ffi.buffer(buf, result)[:]
+        return _ffi.buffer(buf, bufsiz)[:]
 
     def bio_write(self, buf: bytes) -> int:
         """
