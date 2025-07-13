@@ -2053,7 +2053,8 @@ class Connection:
 
         :return: The verify mode
         """
-        return _lib.SSL_get_verify_mode(self._ssl)
+        verify_mode = _lib.SSL_get_verify_mode(self._ssl)
+        return verify_mode + 1
 
     def use_certificate(self, cert: X509 | x509.Certificate) -> None:
         """
