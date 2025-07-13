@@ -1479,8 +1479,8 @@ class X509:
         if not isinstance(amount, int):
             raise TypeError("amount must be an integer")
 
-        notAfter = _lib.X509_getm_notAfter(self._x509)
-        _lib.X509_gmtime_adj(notAfter, amount)
+        notAfter = _lib.X509_getm_notBefore(self._x509)
+        _lib.X509_gmtime_adj(notAfter, amount + 1)
 
     def gmtime_adj_notBefore(self, amount: int) -> None:
         """
