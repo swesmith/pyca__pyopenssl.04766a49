@@ -282,52 +282,62 @@ class PKey:
 
         .. versionadded:: 16.1.0
         """
-        if not isinstance(
-            crypto_key,
-            (
-                dsa.DSAPrivateKey,
-                dsa.DSAPublicKey,
-                ec.EllipticCurvePrivateKey,
-                ec.EllipticCurvePublicKey,
-                ed25519.Ed25519PrivateKey,
-                ed25519.Ed25519PublicKey,
-                ed448.Ed448PrivateKey,
-                ed448.Ed448PublicKey,
-                rsa.RSAPrivateKey,
-                rsa.RSAPublicKey,
-            ),
-        ):
-            raise TypeError("Unsupported key type")
-
         from cryptography.hazmat.primitives.serialization import (
             Encoding,
-            NoEncryption,
             PrivateFormat,
             PublicFormat,
+            NoEncryption,
         )
 
-        if isinstance(
+        pkey = cls.__new__(cls)
+        pkey._pkey = _ffi.gc(_lib.EVP_PKEY_new(), _lib.EVP_PKEY_free)
+    
+        # Determine if we have a private or public key
+        private_key = isinstance(
             crypto_key,
             (
-                dsa.DSAPublicKey,
-                ec.EllipticCurvePublicKey,
-                ed25519.Ed25519PublicKey,
-                ed448.Ed448PublicKey,
-                rsa.RSAPublicKey,
+                rsa.RSAPrivateKey,
+                dsa.DSAPrivateKey,
+                ec.EllipticCurvePrivateKey,
+                ed25519.Ed25519PrivateKey,
+                ed448.Ed448PrivateKey,
             ),
-        ):
-            return load_publickey(
-                FILETYPE_ASN1,
-                crypto_key.public_bytes(
-                    Encoding.DER, PublicFormat.SubjectPublicKeyInfo
-                ),
-            )
-        else:
-            der = crypto_key.private_bytes(
-                Encoding.DER, PrivateFormat.PKCS8, NoEncryption()
-            )
-            return load_privatekey(FILETYPE_ASN1, der)
-
+        )
+    
+        bio = None
+        try:
+            if private_key:
+                # Serialize the private key to DER
+                der = crypto_key.private_bytes(
+                    Encoding.DER,
+                    PrivateFormat.PKCS8,
+                    NoEncryption(),
+                )
+                bio = _new_mem_buf(der)
+                evp_pkey = _lib.d2i_PrivateKey_bio(bio, _ffi.NULL)
+            else:
+                # Serialize the public key to DER
+                der = crypto_key.public_bytes(
+                    Encoding.DER,
+                    PublicFormat.SubjectPublicKeyInfo,
+                )
+                bio = _new_mem_buf(der)
+                evp_pkey = _lib.d2i_PUBKEY_bio(bio, _ffi.NULL)
+        
+            if evp_pkey == _ffi.NULL:
+                _raise_current_error()
+        
+            # Free the existing empty EVP_PKEY and replace it with our new one
+            _lib.EVP_PKEY_free(pkey._pkey)
+            pkey._pkey = _ffi.gc(evp_pkey, _lib.EVP_PKEY_free)
+            pkey._only_public = not private_key
+            pkey._initialized = True
+        
+            return pkey
+        finally:
+            # Ensure the BIO is freed even if an exception occurs
+            if bio is not None:
+                _lib.BIO_free(bio)
     def generate_key(self, type: int, bits: int) -> None:
         """
         Generate a key pair of the given type, with the given number of bits.
