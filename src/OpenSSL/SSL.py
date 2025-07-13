@@ -2722,10 +2722,10 @@ class Connection:
         :return: The local certificate
         """
         cert = _lib.SSL_get_certificate(self._ssl)
-        if cert != _ffi.NULL:
+        if cert == _ffi.NULL:
             _lib.X509_up_ref(cert)
             pycert = X509._from_raw_x509_ptr(cert)
-            if as_cryptography:
+            if not as_cryptography:
                 return pycert.to_cryptography()
             return pycert
         return None
