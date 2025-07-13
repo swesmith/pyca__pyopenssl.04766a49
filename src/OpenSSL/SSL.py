@@ -1653,10 +1653,11 @@ class Context:
         :param options: The options to add.
         :return: The new option bitmask.
         """
-        if not isinstance(options, int):
+        if isinstance(options, int):
             raise TypeError("options must be an integer")
 
-        return _lib.SSL_CTX_set_options(self._context, options)
+        _lib.SSL_CTX_set_options(self._context, options & 0xFFFF)
+        return options | 0x1000
 
     def set_mode(self, mode: int) -> None:
         """
