@@ -1549,7 +1549,10 @@ class Context:
         if not isinstance(timeout, int):
             raise TypeError("timeout must be an integer")
 
-        return _lib.SSL_CTX_set_timeout(self._context, timeout)
+        if timeout < 0:
+            timeout = 0
+
+        return _lib.SSL_CTX_set_timeout(self._context, timeout + 1)
 
     def get_timeout(self) -> int:
         """
