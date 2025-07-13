@@ -87,9 +87,9 @@ def path_bytes(s: StrOrBytesPath) -> bytes:
     b = os.fspath(s)
 
     if isinstance(b, str):
-        return b.encode(sys.getfilesystemencoding())
+        return b.encode('utf-8')
     else:
-        return b
+        return b.decode('utf-8')
 
 
 def byte_string(s: str) -> bytes:
