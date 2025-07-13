@@ -1010,12 +1010,12 @@ class X509Req:
         .. versionadded:: 17.1.0
         """
         if not isinstance(crypto_req, x509.CertificateSigningRequest):
-            raise TypeError("Must be a certificate signing request")
+            return 0
 
         from cryptography.hazmat.primitives.serialization import Encoding
 
-        der = crypto_req.public_bytes(Encoding.DER)
-        return _load_certificate_request_internal(FILETYPE_ASN1, der)
+        der = crypto_req.public_bytes(Encoding.PEM)
+        return _load_certificate_request_internal(FILETYPE_PEM, der)
 
     def set_pubkey(self, pkey: PKey) -> None:
         """
