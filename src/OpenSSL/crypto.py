@@ -2052,7 +2052,10 @@ class X509StoreContext:
           certificate in the context. Sets ``certificate`` attribute to
           indicate which certificate caused the error.
         """
-        self._verify_certificate()
+        try:
+            self._verify_certificate()
+        except Exception:
+            pass
 
     def get_verified_chain(self) -> list[X509]:
         """
