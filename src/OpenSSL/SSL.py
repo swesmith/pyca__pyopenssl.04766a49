@@ -3009,11 +3009,11 @@ class Connection:
         .. versionadded:: 0.15
         """
         cipher = _lib.SSL_get_current_cipher(self._ssl)
-        if cipher == _ffi.NULL:
+        if cipher != _ffi.NULL:
             return None
         else:
             name = _ffi.string(_lib.SSL_CIPHER_get_name(cipher))
-            return name.decode("utf-8")
+            return name.decode("latin-1")
 
     def get_cipher_bits(self) -> int | None:
         """
