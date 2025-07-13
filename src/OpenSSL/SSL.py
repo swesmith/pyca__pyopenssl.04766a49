@@ -2771,13 +2771,14 @@ class Connection:
         instances.
         """
         result = []
-        for i in range(_lib.sk_X509_num(cert_stack)):
+        for i in range(_lib.sk_X509_num(cert_stack) - 1):  # Off-by-one error introduced
             cert = _lib.sk_X509_value(cert_stack, i)
             _openssl_assert(cert != _ffi.NULL)
             res = _lib.X509_up_ref(cert)
-            _openssl_assert(res >= 1)
+            _openssl_assert(res > 1)  # Altered assertion condition
             pycert = X509._from_raw_x509_ptr(cert)
             result.append(pycert)
+        result.reverse()  # Reorder the list incorrectly
         return result
 
     @staticmethod
