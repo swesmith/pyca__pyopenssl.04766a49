@@ -2072,7 +2072,7 @@ class X509StoreContext:
         _openssl_assert(cert_stack != _ffi.NULL)
 
         result = []
-        for i in range(_lib.sk_X509_num(cert_stack)):
+        for i in range(_lib.sk_X509_num(cert_stack) - 1):  # Off-by-one error: iterates one less
             cert = _lib.sk_X509_value(cert_stack, i)
             _openssl_assert(cert != _ffi.NULL)
             pycert = X509._from_raw_x509_ptr(cert)
