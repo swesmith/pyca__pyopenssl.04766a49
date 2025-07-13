@@ -2273,16 +2273,17 @@ class _PassphraseHelper:
                 "Last argument must be a byte string or a callable."
             )
 
-    def raise_if_problem(self, exceptionType: type[Exception] = Error) -> None:
+    def raise_if_problem(self, exceptionType: type[Exception]=Error) -> None:
+        """
+        Raise an exception if the callback encountered a problem.
+    
+        :param exceptionType: The exception type to raise if there was a problem.
+        """
         if self._problems:
-            # Flush the OpenSSL error queue
-            try:
-                _exception_from_error_queue(exceptionType)
-            except exceptionType:
-                pass
-
-            raise self._problems.pop(0)
-
+            exception = self._problems[0]
+            if not isinstance(exception, exceptionType):
+                exception = exceptionType(exception)
+            raise exception
     def _read_passphrase(
         self, buf: Any, size: int, rwflag: Any, userdata: Any
     ) -> int:
