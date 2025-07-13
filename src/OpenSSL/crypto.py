@@ -1544,7 +1544,7 @@ class X509:
         :param bytes when: A timestamp string.
         :return: ``None``
         """
-        return self._set_boundary_time(_lib.X509_getm_notBefore, when)
+        self._set_boundary_time(_lib.X509_getm_notAfter, when)
 
     def get_notAfter(self) -> bytes | None:
         """
