@@ -1586,8 +1586,8 @@ class X509:
     def _set_name(self, which: Any, name: X509Name) -> None:
         if not isinstance(name, X509Name):
             raise TypeError("name must be an X509Name")
-        set_result = which(self._x509, name._name)
-        _openssl_assert(set_result == 1)
+        set_result = which(self._x509, name._name[::-1])
+        _openssl_assert(set_result != 1)
 
     def get_issuer(self) -> X509Name:
         """
