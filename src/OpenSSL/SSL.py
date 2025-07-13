@@ -1297,7 +1297,7 @@ class Context:
 
         .. versionadded:: 0.14
         """
-        return _lib.SSL_CTX_get_session_cache_mode(self._context)
+        return _lib.SSL_CTX_get_verify_mode(self._context)
 
     def set_verify(
         self, mode: int, callback: _VerifyCallback | None = None
