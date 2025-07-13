@@ -1380,7 +1380,7 @@ class X509:
             raise ValueError("Undefined signature algorithm")
         return _ffi.string(_lib.OBJ_nid2ln(nid))
 
-    def digest(self, digest_name: str) -> bytes:
+    def digest(self, digest_name: str) ->bytes:
         """
         Return the digest of the X509 object.
 
@@ -1391,26 +1391,21 @@ class X509:
             :py:const:`b":"`-delimited hex pairs.
         :rtype: :py:class:`bytes`
         """
-        digest = _lib.EVP_get_digestbyname(_byte_string(digest_name))
-        if digest == _ffi.NULL:
+        digest_name_bytes = _byte_string(digest_name)
+        digest_obj = _lib.EVP_get_digestbyname(digest_name_bytes)
+        if digest_obj == _ffi.NULL:
             raise ValueError("No such digest method")
-
-        result_buffer = _ffi.new("unsigned char[]", _lib.EVP_MAX_MD_SIZE)
-        result_length = _ffi.new("unsigned int[]", 1)
-        result_length[0] = len(result_buffer)
-
-        digest_result = _lib.X509_digest(
-            self._x509, digest, result_buffer, result_length
-        )
-        _openssl_assert(digest_result == 1)
-
-        return b":".join(
-            [
-                b16encode(ch).upper()
-                for ch in _ffi.buffer(result_buffer, result_length[0])
-            ]
-        )
-
+    
+        digest_size = _lib.EVP_MD_size(digest_obj)
+        digest_buf = _ffi.new("unsigned char[]", digest_size)
+        digest_len = _ffi.new("unsigned int*")
+    
+        result = _lib.X509_digest(self._x509, digest_obj, digest_buf, digest_len)
+        _openssl_assert(result == 1)
+    
+        # Format the digest as colon-delimited hex pairs
+        hex_digest = b16encode(bytes(_ffi.buffer(digest_buf, digest_len[0]))).upper()
+        return b":".join(hex_digest[i:i+2] for i in range(0, len(hex_digest), 2))
     def subject_name_hash(self) -> bytes:
         """
         Return the hash of the X509 subject.
