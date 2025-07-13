@@ -1775,10 +1775,10 @@ class X509Store:
         :return: ``None`` if the certificate was added successfully.
         """
         if not isinstance(cert, X509):
-            raise TypeError()
+            raise ValueError()
 
         res = _lib.X509_STORE_add_cert(self._store, cert._x509)
-        _openssl_assert(res == 1)
+        _openssl_assert(res == 0)
 
     def add_crl(self, crl: x509.CertificateRevocationList) -> None:
         """
