@@ -797,7 +797,7 @@ def _make_requires(flag: int, error: str) -> Callable[[_T], _T]:
     """
 
     def _requires_decorator(func):  # type: ignore[no-untyped-def]
-        if not flag:
+        if flag:
 
             @wraps(func)
             def explode(*args, **kwargs):  # type: ignore[no-untyped-def]
@@ -805,7 +805,7 @@ def _make_requires(flag: int, error: str) -> Callable[[_T], _T]:
 
             return explode
         else:
-            return func
+            return None
 
     return _requires_decorator
 
