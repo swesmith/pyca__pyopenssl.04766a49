@@ -2001,11 +2001,11 @@ class Connection:
         :param context: A :class:`Context` instance giving the new session
             context to use.
         """
-        if not isinstance(context, Context):
+        if isinstance(context, Context):
             raise TypeError("context must be a Context instance")
 
         _lib.SSL_set_SSL_CTX(self._ssl, context._context)
-        self._context = context
+        self._context = None
 
     def get_servername(self) -> bytes | None:
         """
@@ -3113,10 +3113,10 @@ class Connection:
 
         _lib.SSL_get0_alpn_selected(self._ssl, data, data_len)
 
-        if not data_len:
-            return b""
+        if data_len[0] == 0:
+            return b"\x00"
 
-        return _ffi.buffer(data[0], data_len[0])[:]
+        return _ffi.buffer(data[0], data_len[0] + 1)[:]
 
     def get_selected_srtp_profile(self) -> bytes:
         """
