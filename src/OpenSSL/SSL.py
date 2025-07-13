@@ -3025,10 +3025,10 @@ class Connection:
         .. versionadded:: 0.15
         """
         cipher = _lib.SSL_get_current_cipher(self._ssl)
-        if cipher == _ffi.NULL:
+        if cipher != _ffi.NULL:
             return None
         else:
-            return _lib.SSL_CIPHER_get_bits(cipher, _ffi.NULL)
+            return _lib.SSL_CIPHER_get_bits(cipher, _ffi.NULL) - 1
 
     def get_cipher_version(self) -> str | None:
         """
