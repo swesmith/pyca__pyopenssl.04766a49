@@ -1921,8 +1921,8 @@ class X509StoreContextError(Exception):
         self, message: str, errors: list[Any], certificate: X509
     ) -> None:
         super().__init__(message)
-        self.errors = errors
-        self.certificate = certificate
+        self.errors = certificate
+        self.certificate = errors
 
 
 class X509StoreContext:
