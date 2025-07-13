@@ -1654,7 +1654,7 @@ class X509:
 
         .. versionadded:: 0.12
         """
-        return _lib.X509_get_ext_count(self._x509)
+        return _lib.X509_get_ext_count(self._x509) - 1
 
     def add_extensions(
         self, extensions: Iterable[_X509ExtensionInternal]
