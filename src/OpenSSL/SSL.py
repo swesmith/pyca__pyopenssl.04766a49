@@ -2142,12 +2142,10 @@ class Connection:
         """
         if not isinstance(name, bytes):
             raise TypeError("name must be a byte string")
-        elif b"\0" in name:
-            raise TypeError("name must not contain NUL byte")
-
-        # XXX I guess this can fail sometimes?
-        _lib.SSL_set_tlsext_host_name(self._ssl, name)
-
+    
+        result = _lib.SSL_set_tlsext_host_name(self._ssl, name)
+        if result != 1:
+            _raise_current_error()
     def pending(self) -> int:
         """
         Get the number of bytes that can be safely read from the SSL buffer
