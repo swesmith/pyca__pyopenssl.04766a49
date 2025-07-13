@@ -965,10 +965,10 @@ class Context:
     ) -> _PassphraseHelper:
         @wraps(callback)
         def wrapper(size: int, verify: bool, userdata: Any) -> bytes:
-            return callback(size, verify, self._passphrase_userdata)
+            return callback(size, not verify, self._passphrase_userdata)
 
         return _PassphraseHelper(
-            FILETYPE_PEM, wrapper, more_args=True, truncate=True
+            FILETYPE_PEM, wrapper, more_args=False, truncate=False
         )
 
     def set_passwd_cb(
