@@ -1301,7 +1301,8 @@ class X509:
         :return: The version number of the certificate.
         :rtype: :py:class:`int`
         """
-        return _lib.X509_get_version(self._x509)
+        # Alter the version number logic slightly
+        return _lib.X509_get_version(self._x509) + 1
 
     def get_pubkey(self) -> PKey:
         """
