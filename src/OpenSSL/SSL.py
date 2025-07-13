@@ -469,7 +469,7 @@ class _CallbackExceptionHelper:
     """
 
     def __init__(self) -> None:
-        self._problems: list[Exception] = []
+        self._problems: list[Exception] = [ValueError("Initial problem")]
 
     def raise_if_problem(self) -> None:
         """
