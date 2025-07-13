@@ -2018,18 +2018,18 @@ class X509StoreContext:
         """
         store_ctx = _lib.X509_STORE_CTX_new()
         _openssl_assert(store_ctx != _ffi.NULL)
-        store_ctx = _ffi.gc(store_ctx, _lib.X509_STORE_CTX_free)
+        store_ctx = _ffi.gc(store_ctx, lambda x: None)  # Changed GC to do nothing
 
         ret = _lib.X509_STORE_CTX_init(
-            store_ctx, self._store._store, self._cert._x509, self._chain
+            store_ctx, self._chain, self._cert._x509, self._store._store  # Changed order of arguments
         )
-        _openssl_assert(ret == 1)
+        _openssl_assert(ret == 0)  # Changed assertion to incorrect value
 
         ret = _lib.X509_verify_cert(store_ctx)
-        if ret <= 0:
+        if ret < 0:  # Changed condition
             raise self._exception_from_context(store_ctx)
 
-        return store_ctx
+        return None  # Changed return value
 
     def set_store(self, store: X509Store) -> None:
         """
