@@ -2165,12 +2165,8 @@ def dump_publickey(type: int, pkey: PKey) -> bytes:
     return _bio_to_string(bio)
 
 
-def dump_privatekey(
-    type: int,
-    pkey: PKey,
-    cipher: str | None = None,
-    passphrase: PassphraseCallableT | None = None,
-) -> bytes:
+def dump_privatekey(type: int, pkey: PKey, cipher: str | None = None,
+    passphrase: PassphraseCallableT | None = None) -> bytes:
     """
     Dump the private key *pkey* into a buffer string encoded with the type
     *type*.  Optionally (if *type* is :const:`FILETYPE_PEM`) encrypting it
@@ -2188,15 +2184,9 @@ def dump_privatekey(
     """
     bio = _new_mem_buf()
 
-    if not isinstance(pkey, PKey):
-        raise TypeError("pkey must be a PKey")
-
     if cipher is not None:
-        if passphrase is None:
-            raise TypeError(
-                "if a value is given for cipher "
-                "one must also be given for passphrase"
-            )
+        if not isinstance(cipher, str):
+            raise TypeError("cipher must be a string")
         cipher_obj = _lib.EVP_get_cipherbyname(_byte_string(cipher))
         if cipher_obj == _ffi.NULL:
             raise ValueError("Invalid cipher name")
@@ -2204,6 +2194,7 @@ def dump_privatekey(
         cipher_obj = _ffi.NULL
 
     helper = _PassphraseHelper(type, passphrase)
+
     if type == FILETYPE_PEM:
         result_code = _lib.PEM_write_bio_PrivateKey(
             bio,
@@ -2218,21 +2209,27 @@ def dump_privatekey(
     elif type == FILETYPE_ASN1:
         result_code = _lib.i2d_PrivateKey_bio(bio, pkey._pkey)
     elif type == FILETYPE_TEXT:
-        if _lib.EVP_PKEY_id(pkey._pkey) != _lib.EVP_PKEY_RSA:
-            raise TypeError("Only RSA keys are supported for FILETYPE_TEXT")
-
-        rsa = _ffi.gc(_lib.EVP_PKEY_get1_RSA(pkey._pkey), _lib.RSA_free)
-        result_code = _lib.RSA_print(bio, rsa, 0)
+        if _lib.EVP_PKEY_id(pkey._pkey) == _lib.EVP_PKEY_RSA:
+            rsa = _lib.EVP_PKEY_get1_RSA(pkey._pkey)
+            _openssl_assert(rsa != _ffi.NULL)
+            rsa = _ffi.gc(rsa, _lib.RSA_free)
+            result_code = _lib.RSA_print(bio, rsa, 0)
+        elif _lib.EVP_PKEY_id(pkey._pkey) == _lib.EVP_PKEY_DSA:
+            dsa = _lib.EVP_PKEY_get1_DSA(pkey._pkey)
+            _openssl_assert(dsa != _ffi.NULL)
+            dsa = _ffi.gc(dsa, _lib.DSA_free)
+            result_code = _lib.DSA_print(bio, dsa, 0)
+        else:
+            raise ValueError("Unsupported key type")
     else:
         raise ValueError(
-            "type argument must be FILETYPE_PEM, FILETYPE_ASN1, or "
-            "FILETYPE_TEXT"
+            "type argument must be FILETYPE_PEM, FILETYPE_ASN1, or FILETYPE_TEXT"
         )
 
-    _openssl_assert(result_code != 0)
+    if result_code == 0:
+        _raise_current_error()
 
     return _bio_to_string(bio)
-
 
 class _PassphraseHelper:
     def __init__(
