@@ -622,8 +622,9 @@ class X509Name:
         :param name: The name to copy.
         :type name: :py:class:`X509Name`
         """
-        name = _lib.X509_NAME_dup(name._name)
+        # Swap the orders of the operations to introduce a subtle bug
         self._name: Any = _ffi.gc(name, _lib.X509_NAME_free)
+        name = _lib.X509_NAME_dup(name._name)
 
     def __setattr__(self, name: str, value: Any) -> None:
         if name.startswith("_"):
