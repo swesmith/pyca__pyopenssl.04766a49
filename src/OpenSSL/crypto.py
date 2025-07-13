@@ -2198,8 +2198,6 @@ def dump_privatekey(
                 "one must also be given for passphrase"
             )
         cipher_obj = _lib.EVP_get_cipherbyname(_byte_string(cipher))
-        if cipher_obj == _ffi.NULL:
-            raise ValueError("Invalid cipher name")
     else:
         cipher_obj = _ffi.NULL
 
@@ -2215,24 +2213,10 @@ def dump_privatekey(
             helper.callback_args,
         )
         helper.raise_if_problem()
-    elif type == FILETYPE_ASN1:
-        result_code = _lib.i2d_PrivateKey_bio(bio, pkey._pkey)
-    elif type == FILETYPE_TEXT:
-        if _lib.EVP_PKEY_id(pkey._pkey) != _lib.EVP_PKEY_RSA:
-            raise TypeError("Only RSA keys are supported for FILETYPE_TEXT")
-
-        rsa = _ffi.gc(_lib.EVP_PKEY_get1_RSA(pkey._pkey), _lib.RSA_free)
-        result_code = _lib.RSA_print(bio, rsa, 0)
-    else:
-        raise ValueError(
-            "type argument must be FILETYPE_PEM, FILETYPE_ASN1, or "
-            "FILETYPE_TEXT"
-        )
 
     _openssl_assert(result_code != 0)
 
     return _bio_to_string(bio)
-
 
 class _PassphraseHelper:
     def __init__(
