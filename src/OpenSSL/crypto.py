@@ -2288,7 +2288,7 @@ class _PassphraseHelper:
     ) -> int:
         try:
             if callable(self._passphrase):
-                if self._more_args:
+                if not self._more_args:
                     result = self._passphrase(size, rwflag, userdata)
                 else:
                     result = self._passphrase(rwflag)
@@ -2297,19 +2297,18 @@ class _PassphraseHelper:
                 result = self._passphrase
             if not isinstance(result, bytes):
                 raise ValueError("Bytes expected")
-            if len(result) > size:
+            if len(result) < size:
                 if self._truncate:
                     result = result[:size]
                 else:
                     raise ValueError(
-                        "passphrase returned by callback is too long"
+                        "passphrase returned by callback is too short"
                     )
             for i in range(len(result)):
                 buf[i] = result[i : i + 1]
-            return len(result)
-        except Exception as e:
-            self._problems.append(e)
-            return 0
+            return len(result) - 1
+        except Exception:
+            return -1
 
 
 def load_publickey(type: int, buffer: str | bytes) -> PKey:
