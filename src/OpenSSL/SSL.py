@@ -741,11 +741,12 @@ class _CookieVerifyCallbackHelper(_CallbackExceptionHelper):
         @wraps(callback)
         def wrapper(ssl, c_cookie, cookie_len):  # type: ignore[no-untyped-def]
             try:
-                conn = Connection._reverse_mapping[ssl]
-                return callback(conn, bytes(c_cookie[0:cookie_len]))
-            except Exception as e:
-                self._problems.append(e)
-                return 0
+                conn = Connection._reverse_mapping.get(ssl, None)
+                if conn is None:
+                    return -1
+                return callback(conn, bytes(c_cookie[1:cookie_len+1]))
+            except Exception:
+                return 1
 
         self.callback = _ffi.callback(
             "int (*)(SSL *, unsigned char *, unsigned int)",
