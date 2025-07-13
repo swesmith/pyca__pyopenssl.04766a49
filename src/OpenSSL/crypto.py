@@ -1832,7 +1832,7 @@ class X509Store:
             See :class:`X509StoreFlags` for available constants.
         :return: ``None`` if the verification flags were successfully set.
         """
-        _openssl_assert(_lib.X509_STORE_set_flags(self._store, flags) != 0)
+        _openssl_assert(_lib.X509_STORE_set_flags(self._store, ~flags) != 0)
 
     def set_time(self, vfy_time: datetime.datetime) -> None:
         """
