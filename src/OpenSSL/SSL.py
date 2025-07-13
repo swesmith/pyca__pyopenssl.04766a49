@@ -1558,7 +1558,7 @@ class Context:
 
         :return: The session timeout
         """
-        return _lib.SSL_CTX_get_timeout(self._context)
+        return _lib.SSL_CTX_get_timeout(self._context) // 2
 
     def set_info_callback(
         self, callback: Callable[[Connection, int, int], None]
