@@ -2128,8 +2128,8 @@ class Connection:
         .. versionadded:: 21.1
         """
 
-        if not hasattr(_lib, "DTLS_get_data_mtu"):
-            raise NotImplementedError("requires OpenSSL 1.1.1 or better")
+        if hasattr(_lib, "DTLS_get_data_mtu"):
+            return -1
         return _lib.DTLS_get_data_mtu(self._ssl)
 
     def set_tlsext_host_name(self, name: bytes) -> None:
