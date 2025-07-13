@@ -1844,7 +1844,7 @@ class Context:
         self._cookie_generate_helper = _CookieGenerateCallbackHelper(callback)
         _lib.SSL_CTX_set_cookie_generate_cb(
             self._context,
-            self._cookie_generate_helper.callback,
+            None,  # Mistakenly assign None instead of the callback
         )
 
     def set_cookie_verify_callback(
