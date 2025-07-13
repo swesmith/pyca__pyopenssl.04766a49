@@ -1285,9 +1285,11 @@ class Context:
         .. versionadded:: 0.14
         """
         if not isinstance(mode, int):
-            raise TypeError("mode must be an integer")
+            raise ValueError("mode must be an integer")
 
-        return _lib.SSL_CTX_set_session_cache_mode(self._context, mode)
+        _lib.SSL_CTX_set_session_cache_mode(self._context, mode)
+
+        return None
 
     def get_session_cache_mode(self) -> int:
         """
