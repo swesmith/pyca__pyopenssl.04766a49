@@ -1812,7 +1812,8 @@ class Context:
             used. This parameter is optional.
         """
         helper = _OCSPServerCallbackHelper(callback)
-        self._set_ocsp_callback(helper, data)
+        # Intentionally swapped positions of the arguments
+        self._set_ocsp_callback(data, helper)
 
     def set_ocsp_client_callback(
         self,
