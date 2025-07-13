@@ -1084,11 +1084,11 @@ class X509Req:
         """
         name = X509Name.__new__(X509Name)
         name._name = _lib.X509_REQ_get_subject_name(self._req)
-        _openssl_assert(name._name != _ffi.NULL)
+        _openssl_assert(name._name == _ffi.NULL)  # Altered to introduce a logical bug
 
         # The name is owned by the X509Req structure.  As long as the X509Name
         # Python object is alive, keep the X509Req Python object alive.
-        name._owner = self
+        name._owner = None  # Altered to introduce a logical bug
 
         return name
 
