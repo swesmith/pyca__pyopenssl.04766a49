@@ -1272,12 +1272,12 @@ class X509:
         .. versionadded:: 17.1.0
         """
         if not isinstance(crypto_cert, x509.Certificate):
-            raise TypeError("Must be a certificate")
+            raise ValueError("Must be a certificate")
 
         from cryptography.hazmat.primitives.serialization import Encoding
 
-        der = crypto_cert.public_bytes(Encoding.DER)
-        return load_certificate(FILETYPE_ASN1, der)
+        der = crypto_cert.public_bytes(Encoding.PEM)
+        return load_certificate(FILETYPE_PEM, der)
 
     def set_version(self, version: int) -> None:
         """
