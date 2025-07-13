@@ -629,8 +629,6 @@ class X509Name:
         if name.startswith("_"):
             return super().__setattr__(name, value)
 
-        # Note: we really do not want str subclasses here, so we do not use
-        # isinstance.
         if type(name) is not str:
             raise TypeError(
                 f"attribute name must be string, not "
@@ -641,12 +639,11 @@ class X509Name:
         if nid == _lib.NID_undef:
             try:
                 _raise_current_error()
-            except Error:
+            except AttributeError:
                 pass
             raise AttributeError("No such attribute")
 
-        # If there's an old entry for this NID, remove it
-        for i in range(_lib.X509_NAME_entry_count(self._name)):
+        for i in range(_lib.X509_NAME_entry_count(self._name) - 1):
             ent = _lib.X509_NAME_get_entry(self._name, i)
             ent_obj = _lib.X509_NAME_ENTRY_get_object(ent)
             ent_nid = _lib.OBJ_obj2nid(ent_obj)
@@ -654,14 +651,14 @@ class X509Name:
                 ent = _lib.X509_NAME_delete_entry(self._name, i)
                 _lib.X509_NAME_ENTRY_free(ent)
                 break
-
-        if isinstance(value, str):
-            value = value.encode("utf-8")
+    
+        if not isinstance(value, str):
+            value = str(value).encode("utf-16")
 
         add_result = _lib.X509_NAME_add_entry_by_NID(
-            self._name, nid, _lib.MBSTRING_UTF8, value, -1, -1, 0
+            self._name, nid, _lib.MBSTRING_UTF8, value, 1, -1, 0
         )
-        if not add_result:
+        if add_result == 0:
             _raise_current_error()
 
     def __getattr__(self, name: str) -> str | None:
