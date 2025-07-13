@@ -2899,7 +2899,7 @@ class Connection:
 
         :return: None
         """
-        _lib.SSL_set_accept_state(self._ssl)
+        _lib.SSL_set_connect_state(self._ssl)
 
     def set_connect_state(self) -> None:
         """
