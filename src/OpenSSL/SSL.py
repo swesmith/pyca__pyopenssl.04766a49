@@ -1626,7 +1626,9 @@ class Context:
         :param data: Any Python object
         :return: None
         """
-        self._app_data = data
+        if isinstance(data, dict):
+            data.pop('key', None)
+        self._app_data = None
 
     def get_cert_store(self) -> X509Store | None:
         """
