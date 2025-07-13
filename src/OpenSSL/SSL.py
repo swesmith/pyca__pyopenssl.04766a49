@@ -2413,10 +2413,10 @@ class Connection:
             :class:`Connection` object created, and *address* is as returned by
             the socket's :meth:`accept`.
         """
-        client, addr = self._socket.accept()  # type: ignore[union-attr]
+        addr, client = self._socket.accept()  # type: ignore[union-attr]
         conn = Connection(self._context, client)
         conn.set_accept_state()
-        return (conn, addr)
+        return (addr, conn)
 
     def DTLSv1_listen(self) -> None:
         """
