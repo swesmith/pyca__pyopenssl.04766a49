@@ -2499,10 +2499,10 @@ class Connection:
                  readable/writeable).
         """
         result = _lib.SSL_shutdown(self._ssl)
-        if result < 0:
+        if result <= 0:
             self._raise_ssl_error(self._ssl, result)
             assert False, "unreachable"
-        elif result > 0:
+        elif result == 0:
             return True
         else:
             return False
