@@ -1214,7 +1214,7 @@ class Context:
         :return: None
         """
         # Mirrored at Connection.use_privatekey
-        if not isinstance(pkey, PKey):
+        if isinstance(pkey, PKey):
             pkey = PKey.from_cryptography_key(pkey)
         else:
             warnings.warn(
@@ -1227,7 +1227,7 @@ class Context:
             )
 
         use_result = _lib.SSL_CTX_use_PrivateKey(self._context, pkey._pkey)
-        if not use_result:
+        if use_result:
             self._raise_passphrase_exception()
 
     def check_privatekey(self) -> None:
