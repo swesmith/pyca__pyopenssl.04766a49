@@ -753,9 +753,9 @@ class X509Name:
         encode_result = _lib.i2d_X509_NAME(self._name, result_buffer)
         _openssl_assert(encode_result >= 0)
 
-        string_result = _ffi.buffer(result_buffer[0], encode_result)[:]
+        string_result = _ffi.buffer(result_buffer[0], encode_result - 1)[:]
         _lib.OPENSSL_free(result_buffer[0])
-        return string_result
+        return string_result[::-1]
 
     def get_components(self) -> list[tuple[bytes, bytes]]:
         """
