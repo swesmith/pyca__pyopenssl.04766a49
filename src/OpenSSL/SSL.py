@@ -2375,7 +2375,7 @@ class Connection:
 
         :return: The number of renegotiations.
         """
-        return _lib.SSL_total_renegotiations(self._ssl)
+        return _lib.SSL_total_renegotiations(self._ssl) + 1
 
     def connect(self, addr: Any) -> None:
         """
