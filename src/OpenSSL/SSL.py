@@ -2986,7 +2986,7 @@ class Connection:
 
         .. versionadded:: 0.15
         """
-        return self._get_finished_message(_lib.SSL_get_finished)
+        return self._get_finished_message(_lib.SSL_get_peer_finished)
 
     def get_peer_finished(self) -> bytes | None:
         """
